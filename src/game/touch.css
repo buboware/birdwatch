@@ -1,0 +1,130 @@
+/* The pointer/fine HUD and keyboard bindings stay independent. */
+body.handheld{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none}
+.handheld #hud header,.handheld #hud footer,.handheld #pad,.handheld #airpad,.handheld #hint,
+.handheld #scopeHelp,.handheld #optic,.handheld #album,.handheld #magTouch,.handheld #irTouch,
+.handheld #flightControls,.handheld #keys,.handheld #quit,.handheld .osd .stick,.handheld #sensor,.handheld .irTip{display:none!important}
+.handheld #toast{top:calc(max(11px,env(safe-area-inset-top)) + 76px);font-size:12px;pointer-events:none}
+.handheld #shotFlag{top:30%;pointer-events:none}
+#touchDeck{
+ --trim:#f5ffef;--ink:#112e26;--stamp:rgba(232,251,229,.42);
+ --north:max(11px,env(safe-area-inset-top));--south:max(19px,calc(env(safe-area-inset-bottom) + 9px));
+ --east:max(14px,calc(env(safe-area-inset-right) + 8px));--west:max(14px,calc(env(safe-area-inset-left) + 8px));
+ --disk:clamp(112px,31vmin,152px);--key:clamp(48px,13vmin,59px);--tool:clamp(41px,10.9vmin,49px);
+ --glass:linear-gradient(142deg,#f6fffd22 0%,#ebfffc0a 42%,#0d251910),#061f1dc2;
+ --shade:0 4px 22px #04170f35,inset 0 1px 1px #f4fff950,inset 0 -1px 2px #061f1861;
+ position:fixed;inset:0;pointer-events:none;touch-action:none;z-index:6;color:#f7fff4;letter-spacing:.01em;
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif
+}
+#touchDeck [hidden],.handheld:is(.paused,.wearing,.viewing,.busy) #touchDeck{display:none!important}
+#touchDeck button,#touchDeck input,#touchDeck .joy{pointer-events:auto;touch-action:none;cursor:pointer}
+#touchDeck button{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:inherit;text-shadow:0 1px 3px #03180e30;
+ min-height:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ transition:transform .16s cubic-bezier(.25,1.6,.4,1),background-color .19s}
+#touchDeck button:is(.pressed,:active){transform:scale(.904);transition-duration:.055s;background-color:#ecffef26}
+#touchDeck button:focus-visible{outline:2px solid #faf2a9;outline-offset:2px}
+#touchDeck svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#touchDeck :is(.touchGroup,#touch-panel,.key,#touch-optic,#touch-restore){
+ background:var(--glass);border:1px solid #eaffed47;border-radius:23px;box-shadow:var(--shade);
+ -webkit-backdrop-filter:blur(13px) saturate(1.25);backdrop-filter:blur(13px) saturate(1.25)
+}
+#touchDeck .touchBar{position:absolute;top:var(--north);left:var(--west);right:var(--east);display:flex;justify-content:space-between;gap:6px;align-items:center}
+#touchDeck .touchGroup{display:flex;gap:1px;padding:3px;border-radius:19px}
+#touchDeck .touchGroup button{width:var(--tool);height:41px;flex:none;border-radius:15px;position:relative}
+#touchDeck .item span{display:none}
+#touchDeck button[aria-pressed=true],#touchDeck #touch-menu[aria-expanded=true]{
+ color:#18372c;text-shadow:none;background:linear-gradient(150deg,#ffffef 0%,#d9edda 82%);box-shadow:0 2px 9px #031c1761,inset 0 1px 2px #fff,inset 0 -1px 1px #16201829}
+#touchDeck #touch-pause svg{stroke-width:3.15;width:19px}
+#touch-album.filled i{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#ffdd91}
+#touchDeck #touch-panel{position:absolute;top:calc(var(--north) + 55px);right:var(--east);width:min(273px,88vw);z-index:4;pointer-events:auto;display:grid;gap:5px;grid-template-columns:1fr 1fr;padding:9px;background-color:#0e2924ec;border-radius:24px}
+#touchDeck #touch-panel button{justify-content:flex-start;gap:8px;border-radius:14px;min-height:44px;background:#f6fff412;font-size:13px;padding:0 12px}
+#touchDeck #touch-panel svg{height:17px;width:17px;opacity:.92}
+#touch-note{position:absolute;display:flex;align-items:center;gap:9px;top:calc(var(--north) + 56px);left:calc(var(--west) + 7px);font-size:11px;color:#fff;text-shadow:0 1px 4px #011611,0 0 9px #011611}
+#touch-status:before{content:"";display:inline-block;border-radius:50%;width:6px;height:6px;background:#ffdc9f;vertical-align:1px;margin-right:5px;box-shadow:0 0 0 2px #092b265c}
+#touch-status.live:before{background:#a0ffd6}
+#touchDeck #touch-quality{font-variant-numeric:tabular-nums;color:#ffdda6;text-shadow:inherit}
+#touchDeck #touch-quality:disabled{pointer-events:none}
+#touchDeck #touch-quality:not(:disabled){text-decoration:underline}
+#touchDeck .joy{position:absolute;left:calc(var(--west) + 7px);bottom:calc(var(--south) + 16px);width:var(--disk);height:var(--disk);border-radius:50%}
+#touchDeck .joyTrack{position:absolute;inset:0;border:1.3px solid #eefffe77;box-shadow:inset 0 0 0 4px #edfff815,0 3px 12px #03181124,inset 0 2px 3px #06180839;
+ border-radius:50%;background:radial-gradient(circle at 50% 52%,#081b173b 0 34%,#071d1c6b 36% 68%,#edfdea19 70%)}
+#touchDeck .joyTrack:before{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed #edfcf75c}
+#touchDeck .joyTrack i{position:absolute;left:calc(50% - 4px);top:9%;width:8px;height:8px;transform:rotate(45deg);border:solid #ffffffe0;border-width:1.5px 0 0 1.5px;border-radius:1px}
+#touchDeck .joyTrack i:nth-child(2){top:calc(50% - 4px);left:auto;right:9%;transform:rotate(135deg)}
+#touchDeck .joyTrack i:nth-child(3){top:auto;bottom:9%;transform:rotate(225deg)}
+#touchDeck .joyTrack i:nth-child(4){top:calc(50% - 4px);left:9%;transform:rotate(-45deg)}
+#touchDeck .nub{position:absolute;inset:31%;border-radius:50%;border:1px solid #f1fff4b3;background:linear-gradient(140deg,#fcfff4e6,#9eccc69c);
+ box-shadow:inset 2px 2px 4px #ffffffcf,inset -2px -4px 5px #10352f38,0 4px 11px #07221957;transition:transform .15s ease-out;will-change:transform}
+#touchDeck .joy.active .nub{transition:none;background:linear-gradient(140deg,#ffffed,#c7dfd2db)}
+#touchDeck .joy.active .joyTrack{border-color:#fffdea;background-color:#072b2542}
+#touchDeck .joy.running .joyTrack{border-top:3px solid #ffdf94}
+#touchDeck .joy>span{position:absolute;bottom:-19px;width:100%;color:#ffffffe3;text-shadow:0 1px 5px #001b14;text-align:center;letter-spacing:.06em;font-size:10px}
+#touchDeck[data-mode=walk] .joy.running>span{font-size:0}
+#touchDeck[data-mode=walk] .joy.running>span:after{content:"奔跑";font-size:11px;color:#ffebae}
+#touchDeck .onFoot,#touchDeck .inUse{position:absolute;bottom:calc(var(--south) + 9px);right:calc(var(--east) + 6px);width:0;height:0}
+#touchDeck .key,#touchDeck .mainKey,#touchDeck .expose{position:absolute;flex-direction:column;border-radius:50%;width:var(--key);height:var(--key);bottom:0;right:0;gap:2px;font-size:10px;white-space:nowrap}
+#touchDeck .key svg{width:19px;height:19px}
+#touchDeck .mainKey,#touchDeck .expose{width:clamp(66px,17.7vmin,77px);height:clamp(66px,17.7vmin,77px);font-size:12px;color:var(--ink);
+ background:linear-gradient(155deg,#ffffee,#cde5d4);text-shadow:none;border:1px solid #ffffffba;box-shadow:var(--shade),inset 0 3px 3px #fff}
+#touchDeck .mainKey svg{width:24px;height:24px}
+#touchDeck #touch-jump{bottom:clamp(78px,21.1vmin,92px);right:2px}
+#touchDeck #touch-duck{right:clamp(78px,21.1vmin,92px)}
+#touchDeck .expose{background:#10282066;border:2px solid #fffdf3;padding:5px}
+#touchDeck .expose i{width:100%;height:100%;background:linear-gradient(165deg,#fff,#eae9dd);border-radius:50%;box-shadow:inset 0 2px 4px #fff}
+#touchDeck #touch-stow{right:clamp(78px,21vmin,92px)}
+#touchDeck #touch-optic{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--south) + 17px);display:flex;align-items:center;gap:3px;padding:3px 4px;width:clamp(198px,29vw,275px);pointer-events:auto}
+#touchDeck #touch-optic button{flex:none;height:44px;width:38px;justify-content:center}
+#touchDeck #touch-optic button:disabled{opacity:.42}
+#touchDeck #touch-optic>div{flex:1;text-align:center;display:grid;justify-items:center;min-width:0;padding-top:3px}
+#touchDeck #touch-focal{font:600 13px/1.2 ui-monospace,monospace;color:#ffebbd;font-variant-numeric:tabular-nums}
+#touchDeck #touch-zoom{height:26px;margin:0;min-width:0;width:100%;background:none;accent-color:#f4dfac}
+#touchDeck :is(#touch-attitude,#touch-reset,#touch-restore),
+#touchDeck[data-mode=walk] :is(#touch-optic,.inUse),#touchDeck:not([data-mode=walk]) .onFoot,
+#touchDeck[data-mode=flight] :is(#touch-optic,.pocket,#touch-note,#touch-menu),
+#touchDeck[data-mode=glass] .expose{display:none}
+#touchDeck[data-mode=glass] #touch-stow{right:0}
+#touchDeck[data-mode=flight] :is(#touch-attitude,#touch-reset){display:flex}
+#touchDeck[data-mode=flight] .touchBar{justify-content:center}
+#touchDeck[data-mode=flight] #touch-attitude{right:calc(var(--east) + 7px);left:auto}
+#touchDeck[data-mode=flight] .inUse{bottom:calc(var(--south) + 23px);right:50%;width:0}
+#touchDeck[data-mode=flight] #touch-shutter{right:-32px;width:64px;height:64px}
+#touchDeck[data-mode=flight] #touch-stow{right:46px}
+#touchDeck[data-mode=flight] #touch-reset{right:calc(-46px - var(--key))}
+.handheld .osd .read{font-size:12px;text-shadow:0 1px 4px #051d19}
+.handheld .osd .topLeft,.handheld .osd .topRight{top:max(6vh,calc(env(safe-area-inset-top) + 8px))}
+.handheld .osd .lowLeft,.handheld .osd .lowRight{bottom:calc(max(19px,env(safe-area-inset-bottom)) + clamp(154px,39vmin,205px))}
+.handheld .irField{inset:calc(max(12px,env(safe-area-inset-top)) + 84px) 4vw 26vh}
+.handheld #filmInfo,.handheld #focusInfo{top:calc(7vh + 55px)}
+.handheld #binScale b{display:none}
+.handheld #holdActions kbd{display:none}
+.handheld #holdActions .holdChoices{flex-wrap:wrap;justify-content:center;gap:6px}
+.handheld #holdActions button{min-height:42px}
+.handheld.clear #touchDeck>:not(#touch-restore){display:none!important}
+.handheld.clear #touchDeck #touch-restore{display:flex;position:absolute;top:var(--north);right:var(--east);width:42px;height:42px;opacity:.58}
+@media(max-width:675px){
+ #touchDeck #touch-optic{bottom:calc(var(--south) + var(--disk) + 30px);width:min(69vw,285px)}
+ #touchDeck[data-mode=flight] .inUse{bottom:calc(var(--south) + var(--disk) + 54px)}
+ #touchDeck[data-mode=flight] #touch-shutter{bottom:calc(-1 * var(--disk) - 38px)}
+ .handheld .osd .lowLeft,.handheld .osd .lowRight{bottom:calc(max(20px,env(safe-area-inset-bottom)) + clamp(224px,56vmin,284px))}
+}
+@media(max-width:420px){#touchDeck{--east:max(10px,env(safe-area-inset-right));--west:max(10px,env(safe-area-inset-left))}}
+@media(max-width:355px){
+ #touchDeck{--tool:36px;--east:7px;--west:7px;--key:45px;--disk:104px}
+ #touchDeck .touchGroup{padding:2px}
+ #touchDeck[data-mode=flight] #touch-shutter{width:54px;height:54px;right:-27px;bottom:0}
+}
+@media(min-width:805px) and (min-height:535px){
+ #touchDeck .item span{display:block;font-size:12px}
+ #touchDeck .pocket .item{width:auto;gap:6px;padding-inline:12px}
+}
+@media(max-height:470px){
+ #touchDeck{--south:max(12px,calc(env(safe-area-inset-bottom) + 4px));--north:max(6px,env(safe-area-inset-top));--disk:clamp(94px,28vh,128px)}
+ #touchDeck #touch-panel button{min-height:39px}
+ #touchDeck #touch-optic{bottom:calc(var(--south) + 12px);width:clamp(175px,31vw,242px)}
+ #touchDeck[data-mode=flight] .inUse{bottom:calc(var(--south) + 18px)}
+ #touchDeck[data-mode=flight] #touch-shutter{bottom:0;width:54px;height:54px;right:-27px}
+ .handheld .osd .lowLeft,.handheld .osd .lowRight{bottom:calc(max(15px,env(safe-area-inset-bottom)) + 142px)}
+ .handheld #filmInfo,.handheld #focusInfo{top:24%}
+ .handheld .irField{inset:22vh 5vw 25vh}
+ .handheld #holdActions{max-width:94vw;gap:7px;flex-wrap:wrap;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){#touchDeck *{transition:none!important}}

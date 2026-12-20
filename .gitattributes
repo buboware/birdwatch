@@ -1,0 +1,19 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.bin binary
+*.webp binary
+*.gif binary
+*.png binary
+*.jpg binary
+# Keep generated bundles out of language statistics and default diff views.
+static/scene.js linguist-generated=true whitespace=-trailing-space
+static/air.js linguist-generated=true whitespace=-trailing-space
+static/boot.js linguist-generated=true
+static/field-loader.js linguist-generated=true
+static/field-worker.js linguist-generated=true
+static/terrain.js linguist-generated=true
+static/strips.js linguist-generated=true
+static/expedition.json linguist-generated=true
+static/local.js linguist-generated=true
+templates/play.html linguist-generated=true
+static/prism/* linguist-vendored=true

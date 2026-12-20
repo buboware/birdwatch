@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#f6f8f6">
+ <meta name="description" content="走入雨林河谷，在晨光与月色里找鸟、拍照，分享你的观鸟作品。">
+ <title>观鸟模拟器 · BUBOWARE</title>
+ <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="/static/prism.css">
+ <link rel="stylesheet" href="/static/app.css">
+ <link rel="stylesheet" href="/static/gestures.css">
+ <link rel="stylesheet" href="/static/prism/fast.css">
+ <link rel="stylesheet" href="/static/home.css">
+ <link rel="stylesheet" href="/static/language.css">
+ <script src="/static/locale.js" defer></script>
+ <script src="/static/prism/jelly.js" defer></script>
+ <script src="/static/prism/transport.js" defer></script>
+ <script src="/static/prism/optical.js" defer></script>
+ <script type="module" src="/static/app.js"></script>
+</head>
+<body data-prism-edition="fast" data-scene="aurora">
+ <div id="pending" role="status"><img src="/static/mark.svg" alt=""><span>观鸟模拟器</span></div>
+ <noscript>请启用 JavaScript 后使用观鸟模拟器。 <span lang="en">Enable JavaScript to play Birdwatching Simulator.</span></noscript>
+ <main id="gate" data-prism-optical-ignore hidden>
+  <section class="gatePanel">
+   <div class="gateBrand"><img src="/static/mark.svg" alt="">BUBOWARE<button type="button" class="lg-button language" id="gateLanguage" data-language><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M2.75 12h18.5M12 2.75c-5.3 5.3-5.3 13.2 0 18.5 5.3-5.3 5.3-13.2 0-18.5Z"/></svg><span lang="en">English</span></button></div>
+   <div class="gateCenter">
+    <div class="kicker"><span class="ruler"></span>BIRDWATCHING</div>
+    <h1>观鸟模拟器</h1>
+    <p id="greeting">取一个名字，开始你的雨林之旅。</p>
+    <form id="join">
+     <label for="name" id="nameLabel">用户名</label>
+     <div class="lg-field">
+       <i data-icon="user" id="identityIcon"></i>
+       <input id="name" name="name" type="text" maxlength="32" placeholder="输入用户名" autocomplete="username" autocapitalize="off" spellcheck="false" required aria-describedby="feedback">
+       <span id="nameStatus"></span>
+     </div>
+     <div id="feedback" role="status" aria-live="polite"></div>
+     <button class="lg-button primary wide" id="joinButton"><span>进入大厅</span><i data-icon="arrow"></i></button>
+     <div class="otherLogin"><span id="otherTip">已有账号？</span><button type="button" class="textButton" id="otherMode">用登录码登录</button></div>
+    </form>
+   </div>
+   <div class="gateNote"><button class="textButton guide"><i data-icon="book"></i> 操作指南</button><button class="textButton feedbackLink" id="gateFeedback"><i data-icon="comment"></i>反馈意见</button><span><a class="gateRepo" href="https://github.com/buboware/birdwatch" target="_blank" rel="noopener noreferrer">GitHub　欢迎点个 Star <b aria-hidden="true">☆</b></a></span></div>
+  </section>
+  <section class="hero" aria-label="游戏实景">
+   <div id="heroBackdrop"></div>
+   <div class="heroCaption">
+     <div><div class="photoIndex"><span id="heroIndex">01</span><span class="shortLine"></span>03</div><h2 id="heroTitle" translate="no">晨光穿林</h2><p id="heroName">双瀑溪谷</p></div>
+     <div class="buttons">
+       <button class="lg-button round dark" id="previousHero" aria-label="上一张实景"><i data-icon="left"></i></button>
+       <button class="lg-button round dark" id="nextHero" aria-label="下一张实景"><i data-icon="right"></i></button>
+     </div>
+   </div>
+  </section>
+ </main>
+ <div id="lobby" hidden>
+  <header class="bar">
+   <div class="barContent">
+    <div class="brandBlock"><button id="brand" title="回到首页顶部"><img src="/static/mark.svg" alt=""><strong>观鸟模拟器</strong></button><span id="population" title="大厅与联机游戏中的在线人数，同一账号只计算一次"><b></b><span id="online">连接中</span></span></div>
+    <div class="barEnd">
+      <button id="openAlbum" class="lg-button" title="在本机查看相片"><i data-icon="photos"></i><span>我的相册</span></button>
+      <button id="showMine" class="lg-button" aria-pressed="false" title="查看已发布作品"><i data-icon="award"></i><span>我的作品</span></button>
+      <button type="button" id="feedbackButton" class="lg-button feedbackLink" aria-label="反馈意见"><i data-icon="comment"></i><span>反馈意见</span></button>
+      <span class="barLine"></span>
+      <button type="button" class="lg-button language" id="lobbyLanguage" data-language><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M2.75 12h18.5M12 2.75c-5.3 5.3-5.3 13.2 0 18.5 5.3-5.3 5.3-13.2 0-18.5Z"/></svg><span lang="en">English</span></button>
+      <button class="lg-button round quiet guide" aria-label="操作指南" title="操作指南"><i data-icon="help"></i></button>
+      <button class="lg-button round quiet" id="inboxButton" aria-label="收到的评论" title="收到的评论"><i data-icon="bell"></i><b id="noticeCount" hidden></b></button>
+      <button id="profileButton" aria-label="我的账号" title="我的账号" aria-haspopup="dialog"><span class="avatar" id="avatar"></span><strong id="myName"></strong><i data-icon="down"></i></button>
+    </div>
+   </div>
+  </header>
+  <main class="page" id="home">
+   <aside id="expedition" aria-label="出发设置">
+    <div class="rowLabel startHead">
+      <h2>出发地点</h2><span class="smallLive" aria-hidden="true"></span>
+    </div>
+    <div class="settings lg-surface">
+     <section class="terrain" aria-label="选择出生点" data-prism-optical-ignore>
+      <div class="chart" id="chart" tabindex="0" role="application" aria-label="等高线地图，点按选择出生点，拖动平移，滚轮或双指缩放。方向键移动，加减号缩放，回车选中中心。">
+       <canvas id="atlas" aria-hidden="true"></canvas>
+       <canvas id="heat" aria-hidden="true"></canvas>
+       <div id="point" aria-hidden="true"><i data-icon="pin"></i></div>
+       <div id="mapWait" class="loading"><span class="spin"></span>读取地形</div>
+      </div>
+      <div class="north" aria-hidden="true"><b>N</b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.2"/><path d="M20 0v5m0 30v5M0 20h5m30 0h5"/><path class="needle" d="m20 6 6 20-6-4-6 4Z"/><path class="needle low" d="M20 6v16l6 4Z"/></svg></div>
+      <div class="scale"><b id="scaleSize"></b><span id="scaleBar"></span></div>
+      <div class="mapTools">
+        <button id="locate" class="lg-button mapButton" title="回到所选起点" aria-label="回到所选起点"><i data-icon="target"></i></button>
+        <div class="zoomGroup">
+         <button id="zoomIn" class="mapButton" title="放大地图" aria-label="放大地图"><i data-icon="plus"></i></button>
+         <button id="zoomOut" class="mapButton" title="缩小地图" aria-label="缩小地图"><i data-icon="minus"></i></button>
+        </div>
+      </div>
+      <button id="density" class="lg-button" aria-pressed="true" title="叠加近 7 天活动和当前玩家密度"><i data-icon="heat"></i>活动热力</button>
+      <div id="mapStatus" role="status" hidden></div>
+     </section>
+     <div class="settingsBody">
+      <div class="rowLabel coordinates">
+        <button id="readout" title="定位到所选起点"><i data-icon="pin"></i><output id="xy">选择起点</output></button>
+        <button id="origin" class="textButton" aria-label="重置地点" title="恢复初始地点和缩放"><i data-icon="reset"></i><span>重置</span></button>
+        <button class="textButton" id="randomPoint" title="在当前视野随机选一个起点"><i data-icon="shuffle"></i>随机</button>
+      </div>
+      <section class="sunBox">
+       <div class="rowLabel"><h3>出发时间</h3></div>
+       <div id="sunTabs" class="lg-segmented" role="group" aria-label="选择出发时间">
+         <button data-tab="0" aria-pressed="true"><i data-icon="morning"></i>晨光</button>
+         <button data-tab="1" aria-pressed="false"><i data-icon="sun"></i>晴昼</button>
+         <button data-tab="2" aria-pressed="false"><i data-icon="sunset"></i>暮色</button>
+         <button data-tab="3" aria-pressed="false"><i data-icon="moon"></i>月夜</button>
+       </div>
+      </section>
+      <div id="modeTabs" class="lg-segmented" role="group" aria-label="选择游戏模式">
+       <button data-tab="online" aria-pressed="true" title="和其他观鸟者一起探索，活动计入地图热力"><i data-icon="people"></i>联机</button>
+       <button data-tab="offline" aria-pressed="false" title="独自探索，不同步位置，不计入热力"><i data-icon="user"></i>离线</button>
+      </div>
+      <button id="launch" class="lg-button primary wide"><span>进入游戏</span><i data-icon="arrow"></i></button>
+     </div>
+    </div>
+    <div class="footnote"><span id="mapHint">拖动地图，点按选址</span><button class="textButton feedbackLink" id="compactFeedback"><i data-icon="comment"></i>反馈意见</button><button class="textButton guide"><i data-icon="keyboard"></i>操作指南</button></div>
+   </aside>
+   <section id="photographers" aria-labelledby="artistTitle">
+    <div class="tallyHeader">
+     <h2 id="artistTitle">摄影师榜</h2>
+     <div id="artistTabs" class="lg-segmented" role="group" aria-label="摄影师排名">
+       <button data-tab="likes" aria-pressed="true" title="按所有公开作品收到的赞排序">获赞</button>
+       <button data-tab="views" aria-pressed="false" title="同一观众对每件作品最多计一次，作者本人除外">总浏览</button>
+     </div>
+    </div>
+    <ol id="artistList" aria-live="polite" data-prism-optical-ignore></ol>
+    <button class="textButton" id="allArtists" title="完整排名与统计规则" aria-label="完整排名与统计规则"><span>完整榜单</span><i data-icon="right"></i></button>
+   </section>
+   <section id="ranking" aria-labelledby="boardTitle">
+    <div class="boardTop">
+      <div class="headrow"><h1 id="boardTitle">作品排行榜</h1><button class="textButton" id="method" aria-label="排名规则" title="排名规则"><i data-icon="info"></i></button></div>
+      <div class="filterrow">
+        <div class="lg-segmented" id="filterTabs" role="group" aria-label="作品排序">
+          <button data-tab="recommend" aria-pressed="true"><i data-icon="sparkle"></i>推荐</button>
+          <button data-tab="latest" aria-pressed="false"><i data-icon="time"></i>最新</button>
+          <button data-tab="hot" aria-pressed="false"><i data-icon="hot"></i>最热</button>
+        </div>
+        <button type="button" class="lg-button" id="backBoard" hidden><i data-icon="back"></i>返回榜单</button>
+      </div>
+    </div>
+    <div id="photos" aria-live="polite" data-prism-optical-ignore></div>
+    <div id="boardState"></div>
+    <button id="morePhotos" class="lg-button" hidden>加载更多<i data-icon="down"></i></button>
+   </section>
+  </main>
+  <footer class="projectLink">
+    <a href="https://github.com/buboware/birdwatch" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.1C5.94 1.1 1 6 1 12.08c0 4.86 3.16 8.98 7.51 10.44.55.1.75-.24.75-.53v-2.08c-3.06.66-3.71-1.3-3.71-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.57 1.19 3.2.9.1-.72.39-1.2.7-1.48-2.45-.27-5.02-1.22-5.02-5.43 0-1.2.43-2.18 1.14-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.6 10.6 0 0 1 5.5 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.11 2.91.71.77 1.14 1.75 1.14 2.95 0 4.22-2.58 5.16-5.03 5.43.39.34.74 1.01.74 2.05v3.04c0 .3.2.64.76.53A11 11 0 0 0 23 12.08 11 11 0 0 0 12 1.1Z"/></svg>
+      <strong>GitHub</strong><span>喜欢观鸟模拟器，欢迎给项目点个 Star</span>
+      <svg class="favorite" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.4l7 .9-5.1 4.99 1.2 7.01-6.1-3.35-6.1 3.35 1.2-7L2 9.3l7-.9Z"/></svg>
+    </a>
+  </footer>
+ </div>
+ <div id="gameHost" hidden></div>
+ <dialog id="panel" class="glassDialog"></dialog>
+ <dialog id="lightbox" class="glassDialog"></dialog>
+ <dialog id="compose" class="glassDialog"></dialog>
+ <dialog id="ask" class="glassDialog"></dialog>
+ <dialog id="magnified"></dialog>
+ <div id="toaster" role="status" aria-live="polite"></div>
+</body>
+</html>

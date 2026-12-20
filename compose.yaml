@@ -1,0 +1,11 @@
+services:
+  birdwatch:
+    build: .
+    ports:
+      - "127.0.0.1:8746:8746"
+    volumes:
+      - observations:/var/lib/observatory
+    environment:
+      BIRD_SECURE_COOKIE: "${BIRD_SECURE_COOKIE:-0}"
+volumes:
+  observations: {}

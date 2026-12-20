@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>观鸟模拟器 · BUBOWARE</title><link rel="preload" as="script" href="/static/scene.js" fetchpriority="low"><style>
+*{box-sizing:border-box}body{margin:0;background:#061612;color:#f4f3e7;font:14px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden;letter-spacing:.07em;user-select:none}canvas{width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit;background:#061f1e64;border:1px solid #f6faff50;border-radius:22px;min-height:40px;padding:0 16px;backdrop-filter:blur(14px);transition:background .25s}button:hover{background:#faf1d8;color:#1a3028}#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .3s;text-shadow:0 1px 9px #04181187;background:linear-gradient(#06180d5c,transparent 22%,transparent 68%,#0319148c)}.clear #hud{opacity:0}.clear #hud button{pointer-events:none}header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:3vw;right:3vw;gap:12px}header{top:4vh}footer{bottom:4vh;align-items:end}.mark{display:flex;align-items:center;gap:12px;font:15px Georgia;letter-spacing:.26em}svg{width:36px;height:39px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}nav{display:flex;gap:8px}button{pointer-events:auto;font-size:13px}.short{padding:0 12px;font-size:18px}h1{font:500 clamp(34px,3.2vw,58px) "Songti SC",STSong,serif;margin:6px 0 5px;letter-spacing:.17em}em{font:italic 16px Georgia;letter-spacing:.075em;color:#e6d2a5}.sub{font-size:10px;letter-spacing:.27em;text-transform:uppercase;color:#ead7af}.rule{width:25px;height:1px;background:#d9bf89;display:inline-block;margin-right:13px;vertical-align:middle}#stats{font:11px/1.75 ui-monospace,monospace;white-space:pre;text-align:right;color:#f7f1dc;margin-bottom:7px}#load{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#0d211c;font:18px Georgia,"Songti SC";letter-spacing:.27em}#hint{font-size:12px;position:absolute;bottom:4.6vh;width:100%;text-align:center;color:#e9eddf}kbd{font:11px system-ui;padding:4px 7px;border:1px solid #fff7;border-radius:5px;margin-right:3px;color:#fff}#toast{position:absolute;top:15vh;text-align:center;width:100%;opacity:0;transition:.2s}#pad{display:none}#pad button{padding:0;min-width:42px;touch-action:none}
+@media(max-width:950px){#hint{bottom:17vh;font-size:11px}.mark span{display:none}nav{gap:4px}button{padding:0 10px}#stats{font-size:10px}header{top:2vh}footer{bottom:3vh}}
+@media(pointer:coarse){#hint{display:none}#pad{display:grid;position:absolute;left:4vw;bottom:4vh;gap:4px;grid-template-columns:repeat(3,42px)}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}footer section:first-child{display:none}footer{justify-content:flex-end}#stats{font-size:9px}.mark span{display:none}}
+#hint{font-size:12px;letter-spacing:.04em;bottom:4.9vh;display:flex;justify-content:center;gap:1.28vw;flex-wrap:wrap;align-items:center;padding-inline:242px}#hint span{white-space:nowrap}#hint kbd{font-size:10px}#toast{top:12.6vh;left:0;display:flex;justify-content:center;opacity:1}#toast span{border:1px solid #ced5cb47;background:#05171194;padding:9px 21px;border-radius:25px;font-size:12px;backdrop-filter:blur(12px);transition:opacity .3s}
+#audio svg{width:19px;height:19px;stroke-width:1.55}#audio{display:grid;place-items:center;padding:0 10px}#audio.off path:last-child{display:none}#audio:not(.off) path:nth-child(2){display:none}
+.locked #hud header nav{opacity:.2}.locked canvas{cursor:none}#airpad{display:none}
+@media(max-width:1120px){#hint{bottom:16vh;padding:0;gap:20px}footer{bottom:3vh}.mark span{display:none}}
+@media(max-width:745px){nav{flex-wrap:wrap;gap:5px;justify-content:flex-end}nav button{padding:0 10px;font-size:12px;min-height:35px}.mark svg{width:30px}.mark{align-self:flex-start}#full{display:none}#hint{bottom:22vh;font-size:10px}#hint .secondary{display:none}}
+@media(max-width:590px){.mark{display:none}nav{width:100%;justify-content:center}#toast{top:17vh}#stats{font-size:9px}header{left:1vw;right:1vw}}
+@media(pointer:coarse){#hint{display:none}#pad{left:5vw;bottom:5vh;display:grid;gap:6px;grid-template-columns:repeat(3,46px)}#pad button{min-width:46px;min-height:46px}#airpad{position:absolute;display:flex;flex-direction:column;gap:6px;bottom:5vh;right:5vw}#airpad button{touch-action:none;min-height:46px;border-radius:24px}footer{bottom:18vh}}
+@media(max-height:545px){#hint,footer section:first-child{display:none}footer{justify-content:flex-end;bottom:2vh}header{top:2.5vh}#toast{top:17vh}}
+@media(max-width:590px){
+header{left:3vw;right:3vw;top:max(2.2vh,env(safe-area-inset-top))}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px;column-gap:6px}
+nav button{justify-content:center;padding:0 3px;min-height:31px;font-size:12px;line-height:1.25;letter-spacing:.04em}
+#toast{top:calc(max(2.2vh,env(safe-area-inset-top)) + 77px)}#toast span{font-size:11px}
+#pad,#airpad{bottom:max(5vh,env(safe-area-inset-bottom))}
+}
+@media(hover:none){button:hover{background:#061f1e64;color:inherit}button:active{background:#faf1d8;color:#1a3028}}
+/*lensCSS*/</style></head><body>
+<canvas id="display" aria-label="观鸟模拟器，单击或拖动画面环顾，WASD 行走，空格跳跃或攀爬，数字 1 至 4 切换装备，右键使用或收起，P 暂停或继续，穿越机空格拍照"></canvas>
+<div id="binGlass"></div>
+<div id="binScale"><div></div><b id="magnify">8.0 ×</b><span>滚轮变倍　·　空格拍照　·　B 相册　·　右键收起</span><div id="magTouch"><button id="binMinus">−</button><button id="binPlus">+</button></div></div>
+<div id="heatView" aria-label="手持热成像仪">
+ <div class="irField">
+   <div class="irTop"><strong><i></i>热成像</strong><small>LWIR</small><b id="thermalZoom">2.5×</b></div>
+   <span class="irCross"></span>
+   <div class="irStrip"><span>暖</span><i></i><span>冷</span></div>
+   <div class="irTip">滚轮变倍　·　空格拍照　·　B 相册　·　右键收起</div>
+ </div>
+ <div id="irTouch"><button id="heatDown" aria-label="缩小热像">−</button><button id="heatShot">拍照</button><button id="heatAlbum">相册</button><button id="thermalClose">收起</button><button id="heatUp" aria-label="放大热像">＋</button></div>
+</div>
+<div id="shotFlag" role="status"></div>
+<div id="standby" hidden role="dialog" aria-modal="true" aria-label="暂停">
+ <div id="holdActions">
+   <span class="holdState"><i aria-hidden="true"></i><strong id="holdTitle" role="status">已暂停</strong></span>
+   <div class="holdChoices">
+     <button type="button" id="holdLanguage" class="language" data-language><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M2.75 12h18.5M12 2.75c-5.3 5.3-5.3 13.2 0 18.5 5.3-5.3 5.3-13.2 0-18.5Z"/></svg><span lang="en">English</span></button>
+     <button id="holdExit">返回大厅</button><button id="holdAlbum" title="B · 查看相册">相册</button>
+     <button id="takeStill" hidden><kbd>空格</kbd> 拍照</button>
+     <button id="resume"><svg viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/></svg>继续 <kbd>P</kbd></button>
+   </div>
+ </div>
+</div>
+<div id="visor">
+  <div id="bezel"></div>
+  <div class="osd">
+    <div class="read topLeft"><b>ACRO</b><span id="flightTime">00:00</span></div>
+    <div class="read topRight"><i id="linkBars"></i><span id="rssi">100%</span></div>
+    <div class="read lowLeft"><span id="airSpeed">0 km/h</span><span><small>AGL</small> <span id="above">0 m</span></span></div>
+    <div class="read lowRight"><span><small>THR</small> <span id="gas">37%</span></span><span><small>D</small> <span id="range">0 m</span></span></div>
+    <div id="keys"><span>W S 油门　A D 偏航</span><span>鼠标前推压头　后拉抬头　左右横滚</span><span>空格 拍照　B 相册　P 暂停</span><span>R 重置　右键退出</span></div>
+    <div id="stick0" class="stick"><i id="dot0"></i></div>
+    <div id="stick1" class="stick"><i id="dot1"></i></div>
+    <div id="flightControls"><button id="flightHold" title="P · 暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="flightShot" title="空格 · 拍照并收入相册" aria-label="拍照并收入相册"><svg viewBox="0 0 24 24"><path d="M2 8Q2 6 4 6H7L9 3H15L17 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18Z"/><circle cx="12" cy="13" r="4.3"/></svg></button></div>
+    <button id="quit">摘下眼镜</button>
+  </div>
+  <button id="impact" hidden>撞击中断　·　按 R 或点此重置</button>
+</div>
+<div id="curtain"></div>
+<div id="hud"><header><button id="exitPlay" class="mark" title="返回大厅" aria-label="返回大厅"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg><span>大厅</span></button>
+<div id="toolMode" role="toolbar" aria-label="工具栏">
+ <button data-slot="1" id="bin" class="active" aria-pressed="true" title="1 · 手持望远镜"><small>1</small><svg viewBox="0 0 24 24"><circle cx="6.2" cy="16.1" r="4.3"/><circle cx="17.8" cy="16.1" r="4.3"/><path d="M2.2 14L5 5Q5.4 3 7.2 3H9Q11 3.3 11 6V16M13 16V6Q13 3 15 3H17Q18.8 3 19.3 5L22 14M11 10H13"/></svg>望远镜</button>
+ <button data-slot="2" id="lens" aria-pressed="false" title="2 · 手持长焦相机"><small>2</small><svg viewBox="0 0 24 24"><path d="M2 8Q2 6 4 6H7L9 3H15L17 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18 9H19"/></svg>长焦相机</button>
+ <button data-slot="3" id="radio" aria-pressed="false" title="3 · 手持穿越机遥控器"><small>3</small><svg viewBox="0 0 24 24"><circle cx="5.4" cy="5.4" r="3.7"/><circle cx="18.6" cy="5.4" r="3.7"/><circle cx="5.4" cy="18.6" r="3.7"/><circle cx="18.6" cy="18.6" r="3.7"/><path d="M5 5L19 19M5 19L19 5M10 9H14V15H10Z"/></svg>穿越机</button>
+ <button data-slot="4" id="ir" aria-pressed="false" title="4 · 手持热成像仪"><small>4</small><svg viewBox="0 0 24 24"><rect x="2.3" y="4" width="19.4" height="16" rx="4"/><path d="M7.2 15.4c-2.7-3.4 2.7-3.8 0-7M12 15.4c-2.7-3.4 2.7-3.8 0-7M16.8 15.4c-2.7-3.4 2.7-3.8 0-7"/></svg>热成像仪</button>
+</div><button id="use" title="右键使用或收起手持装备">使用</button><nav><button id="home" title="R · 返回出生点">归位</button><button id="river" title="T · 前往林间河谷">河畔</button><button id="light" title="L · 切换光照">☀　晨光</button><button id="mist" title="V · 调整体积雾">薄雾</button><button id="audio" title="M · 切换环境声" aria-label="环境声"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 10L21 15M16 15L21 10"/><path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/></svg></button><button class="short" id="pause" title="P · 暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="hide" title="H · 显示或隐藏界面">净屏</button><button class="short" id="full" title="全屏">⛶</button></nav></header>
+<footer><section><div class="sub"><i class="rule"></i><span id="fieldMode">正在联机</span><button id="detailMeter" hidden title="继续探索时，会自动载入高清羽毛和林地材质"></button></div><h1>观鸟模拟器</h1><div id="score"><svg viewBox="0 0 24 24"><path d="M3 3H19L21 5V21H5L3 19ZM7 3V21M10 9H18M10 13H16"/></svg><span id="total">0 张</span><button id="openAlbum" title="B · 查看我的相册">相册 <kbd>B</kbd></button></div></section><section id="stats"></section></footer>
+<div id="scope">
+  <div class="corners"></div>
+  <div id="filmInfo"><b>AF-C</b> <span id="sensor">8K · 7 680 × 4 320</span></div>
+  <div id="focusInfo"><span id="focusMeters">—</span><b id="scopeCount">0 张</b></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="scopeHelp">拖动取景　·　点按对焦　·　滚轮变焦</div>
+  <div id="optic">
+   <div id="zoomBar"><button id="minus" aria-label="缩短焦距">−</button><input type="range" id="mm" min="17" max="800" value="135" step="1" aria-label="镜头焦距"><button id="plus" aria-label="增大焦距">+</button><output id="focal">135 mm</output></div>
+   <button id="snap" title="拍照并收入相册 · 空格 / Enter" aria-label="拍照并收入相册"></button>
+   <div id="callout"><kbd>空格</kbd> 拍照　<kbd>右键</kbd> 收起相机</div>
+  </div>
+  <div id="album"><button id="resave" title="B · 查看相册与导出 8K 原图"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>相册</span></button></div>
+</div>
+<div id="hint"></div><div id="toast" aria-live="polite"></div><div id="airpad"><button data-key="Space" id="up">跳 / 攀</button><button data-key="KeyC" id="down">蹲下</button></div>
+<div id="pad"><button data-key="KeyW">↑</button><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div>
+</div>
+<section id="gallery" role="dialog" aria-modal="true" aria-label="我的相册" hidden>
+ <div class="journalHead">
+   <div class="journalTitle"><span class="engraving">本机照片</span><h2>我的相册</h2><span id="shotCount"></span></div>
+   <button id="returnLive" aria-label="关闭相册" title="B / Esc · 返回取景"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ </div>
+ <div id="albumGrid" hidden>
+    <div id="lightbox">
+      <div id="printArea">
+         <img id="print" alt="重现拍摄现场" hidden>
+         <div id="develop" role="status"><i></i><span>正在显影</span></div>
+         <div class="leafArrows">
+           <button id="newer" aria-label="上一张" title="←"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+           <button id="older" aria-label="下一张" title="→"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+         </div>
+      </div>
+      <div class="plateLabel">
+        <div class="plateInfo"><div id="imageName"></div><div id="exif"></div></div>
+        <button id="publish" hidden disabled>发布作品</button><button id="export8"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 8K</button>
+      </div>
+    </div>
+    <div class="binder">
+      <div id="negatives" aria-label="照片列表"></div>
+      <div class="turnPage">
+         <button id="prevSheet" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+         <span id="pageNo"></span>
+         <button id="nextSheet" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
+    </div>
+ </div>
+ <div id="blankPage" hidden><svg viewBox="0 0 70 70"><path d="M10 16h15l5-7h11l5 7h13q6 0 6 6v30q0 6-6 6H10q-6 0-6-6V22q0-6 6-6Z"/><circle cx="35" cy="37" r="14"/><path d="M25 39q0-12 12-12M52 23h6"/></svg>
+    <h3>第一张照片，等你来拍</h3><span>使用长焦相机、热成像仪或穿越机<br>按空格或轻触快门，照片会自动收入这里</span></div>
+ <div id="albumTip" role="status"></div>
+</section>
+<div id="shutterProgress" role="status"><img id="proof" alt="快门按下时的取景预览"><span id="status">正在生成照片</span><progress id="bar" max="1" value="0"></progress><button id="cancel">取消</button></div>
+<div id="load" role="status" aria-label="观鸟模拟器正在载入">
+  <canvas id="vista" aria-hidden="true"></canvas>
+  <div id="splash">
+    <div class="voxelName"><span>B U B O W A R E</span><canvas id="groveTitle" width="182" height="40" aria-label="观鸟模拟器"></canvas></div>
+    <canvas id="grove" width="448" height="282" aria-hidden="true"></canvas>
+    <div id="progressWorld">
+      <div id="blocks" role="progressbar" aria-label="场景加载" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="blocksIn"></div></div>
+      <div id="stageLine"><span id="loadAction">载入雨林</span><b id="loadCount"></b></div>
+      <div id="qualityChoice">
+        <div id="qualityCopy"><b id="qualityTitle">正在准备雨林</b><span id="qualityExplain">读取地形与鸟类素材</span></div>
+        <div id="qualityActions">
+        <div id="loadPulse" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button id="retryDetail" hidden>重试</button>
+        <button id="joinEarly" type="button" hidden>立即进入<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><button id="bootExit" aria-label="返回大厅">‹　返回大厅</button>
+<link rel="stylesheet" href="/static/prism/fast.css"><link rel="stylesheet" href="/static/language.css"><script src="/static/locale.js"></script><script src="/static/prism/jelly.js"></script><script src="/static/boot.js"></script><script src="/static/field-loader.js"></script></body></html>

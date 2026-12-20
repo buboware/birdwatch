@@ -1,0 +1,112 @@
+/* Field adaptation of the Prism Fast pressure and edge treatment. */
+#bootExit{position:fixed;z-index:50;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font-size:13px;box-shadow:inset 0 1px 1px #fffc,0 5px 16px #0619132c;background:#10231d9a}
+#bootExit:hover{color:#102d25;background:#fff}
+#bootExit[hidden],#publish[hidden]{display:none!important}
+#load.error{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:34px;text-align:center}
+#exitPlay{color:#fff;pointer-events:auto;padding:0 11px;align-items:center;gap:5px;letter-spacing:.03em}
+#exitPlay svg{width:18px;height:18px}
+#exitPlay span{font:550 13px system-ui,sans-serif;letter-spacing:.02em}
+#exitPlay:hover{color:#152522}
+#toolMode,#hud header nav button,#exitPlay,#use,#openAlbum,#holdActions,#holdActions button,#gallery button:not(.negative){
+  border-radius:16px;
+  box-shadow:inset 0 1.5px 1.7px #ffffff40,inset 0 -1.5px 2.8px #05231531,0 4px 9px -5px #0a2b2650,0 1px 2px #08191212;
+  transition:scale .4s cubic-bezier(.21,1.5,.36,1),color .2s,background-color .24s;
+}
+#toolMode{border-radius:19px}
+#toolMode button{border-radius:14px}
+#toolMode button.active{box-shadow:inset 0 1px 2px #fff9,0 3px 9px #11291935,inset 0 -1px 2px #47514d47}
+#hud header button:active,#holdActions button:active,#gallery button:active{scale:.943;transition:scale .096s}
+#gallery #publish{border-radius:15px;font-size:13px;min-height:44px;white-space:nowrap;color:#10241b;background:linear-gradient(165deg,#eefbf3,#b0dcc9);border:1px solid #faffeeb8;padding:0 20px;font-weight:620}
+#gallery #publish:hover{background:#eefaf4}
+#gallery #publish:disabled{opacity:.52;cursor:wait}
+#gallery #export8{border:1px solid #f5f7f447;background:#ffffff12;color:#eef8ef}
+#gallery #export8:hover{background:#ffffff22}
+#gallery .plateLabel{flex-wrap:wrap}
+#gallery .plateInfo{flex:1 1 120px}
+#gallery .plateLabel button{flex-shrink:0}
+@media(max-width:920px){
+ #gallery .plateLabel{gap:7px}
+ #gallery #publish,#gallery #export8{min-height:36px;padding:0 12px;font-size:12px}
+}
+@media(max-width:580px){
+ #gallery #publish,#gallery #export8{min-height:32px;font-size:11px;padding:0 10px;border-radius:12px}
+ #gallery .plateInfo{flex:1 1 68px}
+ #holdActions .holdChoices{gap:4px}
+ #holdActions .holdChoices button{padding-inline:10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#hud header button,#gallery button,#holdActions button{transition:none!important;scale:1!important}}
+@media(min-width:565px) and (max-width:1280px){
+ #hud header #exitPlay{display:inline-flex;width:36px;padding-inline:0;justify-content:center;min-height:36px}
+ #exitPlay span{display:none}
+}
+@media(max-width:420px){
+ #gallery .plateLabel{gap:5px}
+ #gallery #publish,#gallery #export8{padding-inline:8px}
+ #holdActions .holdChoices{gap:3px}
+ #holdActions .holdChoices button{padding:0 8px}
+}
+/* Use the same Prism37 Fast drag aperture with the live 3D view as backdrop. */
+#toolMode.lg-segmented{
+  position:relative;isolation:isolate;--ink:#10241d;touch-action:pan-y;
+  background:linear-gradient(160deg,#23372c95,#101e1e81);
+  -webkit-backdrop-filter:saturate(1.26) blur(16px);backdrop-filter:saturate(1.26) blur(16px);
+  border:1px solid #f8fff84a;box-shadow:inset 0 1px #ffffff31,0 3px 12px #04171121;
+}
+#toolMode button{position:relative;z-index:1;touch-action:pan-y}
+#toolMode button.active{background:transparent;color:#142e27;box-shadow:none}
+.lg-segmented>.segment-lens{
+  position:absolute;top:0;left:0;z-index:0;border-radius:13px;pointer-events:none;
+  background:linear-gradient(133deg,#fffdeff5,#ffefcacc 54%,#fffef7db);
+  border:1px solid #fffcebd9;box-shadow:inset 0 2px 2px #fff9,inset 0 -1px 2px #455b4825,0 3px 10px #020a0930;
+  -webkit-backdrop-filter:blur(5px) saturate(1.36);backdrop-filter:blur(5px) saturate(1.36)
+}
+.prism-fast-lens-copy{align-items:center;justify-content:center;gap:7px;color:#143032}
+.prism-fast-lens-copy svg{width:18px;height:18px}
+.homeLibrary{background:#eff3f0;color:#152c24}
+.homeLibrary #gallery:not([hidden]){
+  --muted:#647a72;--line:#a0baac65;--gold:#194e3e;
+  padding:max(2.8vh,env(safe-area-inset-top)) max(3.2vw,env(safe-area-inset-right)) max(2.1vh,env(safe-area-inset-bottom));
+  background:linear-gradient(#fafffbea,#f6faf9a2),var(--prism-bake-background-aurora) center/cover;background-color:#eef5f0;
+  color:#142822;gap:2.4vh;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif
+}
+.homeLibrary #gallery h2{font:650 clamp(21px,2.2vw,31px)/1.24 inherit;letter-spacing:.02em;font-family:inherit;font-size:clamp(21px,2.2vw,31px);font-weight:650}
+.homeLibrary #gallery .journalTitle{display:flex;gap:13px;align-items:baseline}
+.homeLibrary #gallery .engraving{display:none}
+.homeLibrary #gallery #returnLive{width:auto;padding:0 16px;font-size:14px;font-weight:550}
+.homeLibrary #gallery button:not(.negative,#publish,.leafArrows button){color:#1d3b31;background:#ffffff9c;border:1px solid #fff;box-shadow:0 3px 13px #0f2b2116,inset 0 -1px 2px #33463929}
+.homeLibrary #gallery .leafArrows button{color:white}
+.homeLibrary #gallery button:focus-visible{outline-color:#519581}
+.homeLibrary #gallery #publish{color:#fff;background:linear-gradient(162deg,#266854,#13473e);box-shadow:inset 0 1px #ffffff4d,0 5px 12px #17403720}
+.homeLibrary #printArea{background:radial-gradient(ellipse at center,#304c41,#14241f);border-radius:20px;outline:1px solid #fff;box-shadow:0 10px 30px -20px #07191399}
+.homeLibrary .negativeFrame{border-radius:10px;background:#d8e4db;max-height:100%}
+.homeLibrary #gallery .negative{border:1px solid #fffe;color:#23493a;background:#ffffff8f;border-radius:16px;box-shadow:0 5px 17px -10px #3345391c}
+.homeLibrary #gallery .negative[aria-pressed=true]{background:#fff;border-color:#418670;box-shadow:inset 0 0 0 1px #58998663,0 5px 20px #193a2e0f}
+.homeLibrary #gallery .negative b{font-weight:620}
+.homeLibrary #gallery .turnPage,.homeLibrary #pageNo,.homeLibrary #blankPage,.homeLibrary #albumTip,.homeLibrary #exif{color:#536e63}
+.homeLibrary #imageName{font-family:inherit;font-size:20px;letter-spacing:.02em;font-weight:640}
+.homeLibrary #gallery #albumTip{letter-spacing:.02em}
+.homeLibrary #gallery #export8:hover,.homeLibrary #gallery #returnLive:hover,.homeLibrary #gallery .negative:hover{background:#fff}
+.homeLibrary #gallery #publish:hover{background:#236854}
+.homeLibrary #gallery .negative img{object-fit:contain}
+@media(max-width:680px){
+ .homeLibrary #gallery #returnLive{font-size:12px;min-height:34px;padding:0 12px}
+ #gallery .journalHead{gap:6px}
+ #gallery .journalTitle .engraving{display:none}
+ #gallery h2{font-size:16px;letter-spacing:.04em}
+ .homeLibrary #gallery #shotCount{display:inline}
+ .homeLibrary #gallery .journalTitle{flex-direction:row}
+ .homeLibrary #gallery .negative{border-radius:10px}
+ .homeLibrary .negativeFrame,.homeLibrary #printArea{border-radius:8px}
+ .homeLibrary #imageName{font-size:14px}
+}
+@media(max-width:399px){
+ #gallery .journalTitle h2{font-size:15px}
+}
+#fieldMode{display:inline-flex;align-items:center;gap:8px;letter-spacing:.06em;color:#fff;font-size:13px;font-weight:520}
+#fieldMode:before{content:"";width:6px;height:6px;border-radius:50%;background:#f4d39a;box-shadow:0 0 0 3px #f7e1a617}
+#fieldMode.live:before{background:#89ebbd;box-shadow:0 0 0 3px #4fcea62e}
+#detailMeter{border:0;background:none;height:auto;min-width:0;padding:2px 0;margin-left:11px;color:#ffe1aa;font:500 12px/1.4 system-ui;letter-spacing:.035em;font-variant-numeric:tabular-nums}
+#detailMeter:disabled{opacity:.8;cursor:default}
+#detailMeter:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+#detailMeter[hidden]{display:none}

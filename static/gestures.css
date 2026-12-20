@@ -1,0 +1,15 @@
+/* iOS needs the prefixed declarations on the actual labels as well. */
+html[data-touch-guard],html[data-touch-guard] body,html[data-touch-guard] body *{
+ -webkit-user-select:none!important;user-select:none!important;
+ -webkit-touch-callout:none!important;-webkit-user-drag:none;
+ -webkit-tap-highlight-color:transparent
+}
+html[data-touch-guard] body :is(textarea,input:not([type="range"]),[contenteditable="true"],[contenteditable="true"] *) {
+ -webkit-user-select:text!important;user-select:text!important;
+ -webkit-touch-callout:default!important;touch-action:auto
+}
+html[data-touch-guard] body #accessCode{-webkit-user-select:all!important;user-select:all!important;-webkit-touch-callout:default!important}
+html[data-touch-guard] button>*{pointer-events:none}
+html[data-touch-guard] button{touch-action:manipulation}
+html[data-touch-guard] #touchDeck button{touch-action:none}
+html[data-touch-guard] :is(input:not([type="range"]),textarea){font-size:16px}

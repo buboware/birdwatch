@@ -1,0 +1,115 @@
+/* Prism37 Fast control geometry, adapted to the field guide.
+   Edge highlights and a single moving optical layer keep cards cheap to scroll. */
+:root {
+ color-scheme:light;--ink:#182c29;--hint:#65746f;--dim:#798784;--accent:#136558;--sea:#175648;
+ --hair:#24352f1b;--paper:#f7f9f8;--soft:#edf1ef;--warn:#b23d31;
+ --glass-fill:linear-gradient(155deg,#ffffffda,#f6f8f8c9 66%,#f9fbfbea);
+ --shadow:0 4px 16px -8px #101f3335,0 1px 3px #2346550b;
+ --glass-in:inset 0 1.5px 2px #fffffffa,inset 0 -1px 2px #3556671a;
+ --spring:cubic-bezier(.18,1.45,.31,1);--glide:cubic-bezier(.18,.83,.21,1);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+ font-size:15px;line-height:1.5;color:var(--ink);font-synthesis:none;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,figure,fieldset,dl,dd{margin:0}
+body{background:var(--paper);min-height:100vh;min-height:100dvh}
+body:has(dialog[open]){overflow:hidden}
+[hidden]{display:none!important}
+::selection{background:#b5e4cd;color:#0a341f}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button,select{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;outline-offset:4px;user-select:none}
+button:disabled{cursor:default;opacity:.46}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #288d7ac9;outline-offset:3px}
+button .i{pointer-events:none}
+.i{height:20px;width:20px;flex-shrink:0;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+i:has(>.i){display:inline-flex;align-items:center;font-style:normal}
+img{max-width:100%;user-select:none;-webkit-user-drag:none}
+h1,h2,h3,h4,strong,b{font-weight:650}
+h1,h2,h3{line-height:1.28;letter-spacing:.015em}
+.lg-surface,.glassDialog {
+ position:relative;border:1px solid rgba(255,255,255,.85);border-bottom-color:rgba(83,118,138,.23);border-right-color:rgba(201,220,215,.52);
+ background:var(--glass-fill);border-radius:29px;
+ box-shadow:0 18px 44px -22px #253d3824,0 3px 8px #112d2310,var(--glass-in);
+}
+.lg-surface::before,.glassDialog::before,.lg-button::before,.lg-field:before,.zoomGroup:before {
+ content:"";z-index:1;position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ padding:1.35px;background:linear-gradient(143deg,#fff 2%,#fff5 22%,#6476712b 41%,#fff4 56%,#fff 83%,#819ea94a);
+ -webkit-mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.lg-button,.lg-field,.lg-segmented,.zoomGroup{
+ position:relative;color:var(--ink);background:linear-gradient(165deg,#ffffffec,#f7f9f8cd);
+ border:1px solid #223b3413;border-top-color:#fff;
+ box-shadow:var(--shadow),var(--glass-in);border-radius:15px;
+ -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+}
+.lg-button,.textButton,.mapButton,.actionButton,.lg-segmented button,#profileButton{
+ font-size:14px;font-weight:560;line-height:1.26;letter-spacing:.01em;white-space:nowrap;
+ transition:scale .46s var(--spring),translate .36s var(--spring),color .2s,box-shadow .22s,background-color .22s,opacity .2s;
+}
+.lg-button{min-height:44px;padding:0 18px;gap:9px;overflow:hidden;isolation:isolate}
+.lg-button:after{
+ content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;opacity:0;border-radius:inherit;
+ background:radial-gradient(ellipse 105px 84px at var(--shine,50%) var(--lift,18%),#ffffffbc 0%,#fff0 91%);
+ transition:opacity .32s;
+}
+.lg-button.round{width:43px;min-height:43px;padding:0;border-radius:50%}
+.lg-button.quiet{border-color:transparent;background:#e6eeea4a;box-shadow:inset 0 1px #ffffffa1;backdrop-filter:none}
+.lg-button.quiet:before{display:none}
+.lg-button.primary{color:white;border-color:#225649;border-top-color:#437a6c;
+ background:linear-gradient(164deg,#236858 1%,#0d493f 77%,#0e5147);
+ box-shadow:0 10px 25px -12px #153a34a3,0 2px 3px #16352b27,inset 0 1px 1px #ffffff52,inset 0 -2px 2px #02221a37}
+.lg-button.primary:before{background:linear-gradient(147deg,#FFFFFF9e,#faffff12 18%,#04251c11 56%,#9bebd95c 92%,#ddffff1f)}
+.lg-button.primary:after{background:radial-gradient(ellipse 164px 88px at var(--shine,50%) var(--lift,18%),#b8ffdf40,#fff0)}
+.lg-button.wide{min-height:54px;width:100%;gap:14px;font-size:16px;letter-spacing:.03em;border-radius:17px}
+.lg-button.wide .i{transition:translate .36s var(--spring)}
+.lg-button.dark{background:#15332a48;color:#fff;box-shadow:inset 0 1px 2px #ffffff26,0 3px 12px #08171519;border:1px solid #ffffff50}
+.lg-button.dark:before{opacity:.72}
+.lg-button.dark:after{opacity:0}
+.textButton,.actionButton{min-height:34px;gap:6px;color:var(--hint);border-radius:10px}
+.textButton .i,.actionButton .i{width:17px;height:17px}
+.danger{color:var(--warn)!important}
+.lg-segmented{
+ display:flex;align-items:stretch;isolation:isolate;background:linear-gradient(170deg,#e7eeec8c,#edf1efbd);
+ border:1px solid #193b300e;box-shadow:inset 0 1.5px 3px #10271f0b,inset 0 -1px 2px #fff,0 1px 1px #ffffffad;
+ min-height:46px;gap:3px;padding:4px;border-radius:17px;touch-action:pan-y;
+}
+.lg-segmented button {flex:1;min-width:0;padding:0 17px;color:var(--hint);position:relative;z-index:1;border-radius:12px;outline-offset:-2px}
+.lg-segmented button[aria-pressed=true]{color:var(--sea);font-weight:650}
+.lg-segmented .i{width:18px;height:18px}
+.lg-field{
+ display:flex;align-items:center;min-height:49px;gap:12px;padding:0 16px;
+ background:linear-gradient(120deg,#eef2f1aa,#fbfcfb9c);color:#536864;
+ border:1px solid #1d3b3221;border-top-color:#243b321c;
+ box-shadow:inset 0 1px 4px #253c350e,inset 0 -2px #fff9,0 1px 1px #fffc;
+ transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.lg-field:before{opacity:.64}
+.lg-field:focus-within{border-color:#388c77bf;box-shadow:0 0 0 4px #46ac9315,inset 0 2px 3px #1f43340c;background:#fcfffe}
+.lg-field.invalid{border-color:#bf5749}
+input,select,textarea{width:100%;min-width:0;border:none;background:none;color:var(--ink);outline:0;caret-color:var(--accent);padding:0}
+input::placeholder,textarea::placeholder{color:#899690;opacity:1}
+input,select{min-height:inherit}
+textarea{padding:13px 0;resize:vertical;line-height:1.6;display:block}
+select{appearance:none;-webkit-appearance:none;position:relative;z-index:1}
+option{background:white;color:var(--ink)}
+@media (hover:hover){
+ .lg-button:not(:disabled):hover{translate:0 -1px;box-shadow:0 7px 19px -8px #112f272c,0 2px 4px #16352b14,var(--glass-in)}
+ .lg-button:hover:after{opacity:.82}
+ .lg-button.wide:hover .i{translate:3px 0}
+ .lg-button.primary:hover{box-shadow:0 11px 26px -12px #0f4439b0,0 2px 5px #16352b15,inset 0 1px 1px #ffffff66,inset 0 -1px 2px #082d2928}
+ .lg-button.dark:hover{background:#ffffff22;box-shadow:inset 0 1px #ffffffa3}
+ .lg-button.quiet:hover,.mapButton:hover{background:#fdfefef5}
+ .textButton:hover,.actionButton:not(:disabled):hover,.lg-segmented button:hover{color:var(--accent)}
+ .lg-field:not(:focus-within):hover{background-color:#dfe9e43d}
+}
+:is(.lg-button,.textButton,.mapButton,.actionButton,.lg-segmented button,#profileButton):not(:disabled):active{scale:.95;translate:0 1px;transition-duration:.095s}
+.lg-button.wide:not(:disabled):active{scale:.982}
+.spin{display:inline-block;flex:none;width:20px;height:20px;border:2px solid #85ad9b52;border-top-color:currentColor;border-radius:50%;animation:turn .75s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){input,select,textarea{font-size:16px}.lg-button.wide{min-height:49px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

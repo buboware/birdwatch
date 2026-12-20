@@ -1,0 +1,6 @@
+# Replace the hostname, start the Python server with --secure and point
+# the public hostname at this Caddy instance.
+birds.example.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8746
+}

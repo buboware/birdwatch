@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观鸟模拟器 · 访问统计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182e27;background:#f4f6f3;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1120px,92vw);margin:auto}
+header{background:#fff;border-bottom:1px solid #dce3de}header>div,.row,.brand,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{min-height:68px}.brand{font-size:19px;font-weight:650;letter-spacing:.02em}.brand svg{width:34px;height:31px}small,p,.meta,footer{color:#536961}small{font-size:13px}
+main{padding:38px 0 50px}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:.02em}h2{font-size:18px}.buttons{gap:6px;flex-wrap:wrap}
+button{font:inherit;border:1px solid #d8e1dc;background:#fff;color:#264539;cursor:pointer;border-radius:9px;padding:7px 13px}
+button[aria-pressed=true],button:hover{background:#175846;color:#fff;border-color:#175846}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);margin:25px 0 18px;background:#fff;border:1px solid #dee6df;border-radius:16px}
+article{margin:23px 0;padding:0 23px;display:grid;gap:4px}
+article+article{border-left:1px solid #e5ebe7}
+article b{font-weight:600;letter-spacing:-.035em;font-size:clamp(25px,3.1vw,37px);color:#114f3e;line-height:1.4}
+section{background:white;border:1px solid #dfe7e0;border-radius:16px;padding:20px 23px;margin-top:17px}
+#readout{margin:8px 0;color:#4f675d;font-size:13px;min-height:22px}
+#plot{position:relative;display:flex;gap:clamp(3px,.72vw,13px);height:150px;align-items:end;background:repeating-linear-gradient(#eef3ef 0 1px,transparent 1px 33.333%);border-bottom:1px solid #dae5de}
+.col{height:100%;padding:0;min-width:0;flex:1;position:relative;border:0;border-radius:0;background:transparent;display:flex;align-items:flex-end;justify-content:center}
+.col:hover,.col:focus-visible{background:#f3f8f5}
+.col i{width:100%;background:#33937a;border-radius:4px 4px 0 0;min-height:2px}.col.partial i{background:#d9a04b}
+.col.off{background:repeating-linear-gradient(125deg,transparent 0 8px,#f0f4f1 8px 9px);pointer-events:none}
+.col span{position:absolute;bottom:-25px;color:#62766e;font-size:11px;white-space:nowrap}
+.key{margin-top:36px;font-size:12px;color:#63796f;display:flex;gap:21px;flex-wrap:wrap}
+.key span:before{display:inline-block;vertical-align:1px;content:"";width:9px;height:9px;border-radius:2px;margin-right:5px;background:#33937a}
+.key span:nth-child(2):before{background:#d9a04b}.key span:nth-child(3):before{background:#e3ebe6}
+.table{max-height:540px;overflow:auto;margin-top:15px}
+table{border-collapse:separate;border-spacing:0;white-space:nowrap;width:100%;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #edf1ee;padding:13px 11px}
+th{position:sticky;top:0;background:#f5f8f6;font-size:13px;color:#51675c;font-weight:550}
+th:first-child,td:first-child{text-align:left}tr:hover td{background:#f6faf7}em{font-size:11px;font-style:normal;margin-left:8px;color:#915c17;background:#fef2dd;padding:3px 6px;border-radius:4px}
+footer{padding:18px 3px;font-size:13px}footer p{margin:6px 0}
+@media(max-width:750px){#cards{grid-template-columns:1fr 1fr}article{padding:0 15px;margin:16px 0}article:nth-child(3){border:0}.row{flex-wrap:wrap}h1{font-size:25px}.brand{font-size:16px}.brand svg{width:27px}.brand{gap:7px}main{padding-top:22px}button{padding:7px 11px}section{padding:15px 13px}.col span{font-size:10px}.col:nth-child(even):not(:last-child) span{display:none}.key{gap:12px}small{font-size:12px}#readout{min-height:40px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">__BIRD_MARK__观鸟模拟器</div><small>本地报表 · 仅供站长查看</small></div></header>
+<main>
+<div class="row"><div><h1>访问统计</h1><p id="updated"></p></div><div class="buttons" id="period"></div></div>
+<div id="cards"></div>
+<section>
+<div class="row"><h2 id="label">每小时访问趋势</h2><div class="buttons" id="metric"></div></div>
+<p id="readout" aria-live="polite"></p>
+<div id="plot"></div>
+<div class="key"><span>完整小时</span><span>部分时段</span><span>尚未开始记录</span></div>
+</section>
+<section><div class="row"><h2>每小时明细</h2><button id="download">导出 CSV ↓</button></div>
+<div class="table"><table><thead><tr><th>小时起点</th><th>不同 IP</th><th>首页打开</th><th>游玩人数</th><th>人均时长</th><th>总时长</th><th>新增账号</th><th>发布作品</th></tr></thead><tbody id="detail"></tbody></table></div>
+</section>
+<footer><p id="started"></p>
+<p>同一小时内，首页、大厅和游戏里的同一 IP 计一次。共享网络的不同玩家可能使用同一个 IP。</p>
+<p>按账号累加前台游玩时间，多个窗口重叠的时段只计一次。加载、暂停、查看相册、切到后台和完全断网的时段不计入。每 15 秒上报一次，异常退出时最后一小段可能未记入。</p>
+<p>人均时长等于所选时段内的总游玩时间除以有游玩记录的不同账号数。只有浏览记录时显示“—”。</p></footer>
+</main>
+<script>
+const data=__USAGE_DATA__;
+const el=id=>document.getElementById(id);
+const date=s=>s.slice(0,16).replace('T',' '), pad=n=>String(n).padStart(2,'0');
+const span=secs=>{
+ let s=Math.round(secs);
+ if(secs>0&&!s)return '不足 1 秒';
+ return (s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s%3600/60))+':'+pad(s%60)
+};
+const total=ms=>span(ms/1000);
+const fmt=v=>v.toLocaleString('zh-CN');
+const hours=Object.keys(data.periods).map(Number);
+let length=hours.includes(24)?24:hours.at(-1),choice='unique_ips';
+el('updated').textContent='更新于 '+data.updated.slice(0,19).replace('T',' ')+'　UTC'+data.updated.slice(-6);
+el('started').textContent='开始记录于 '+data.started.slice(0,19).replace('T',' ')+'。这份报表是生成时的快照。';
+function tab(id,title,key,cb){
+ const b=document.createElement('button');b.textContent=title;b.dataset.key=key;
+ b.onclick=()=>{cb();draw()};el(id).append(b)
+}
+for(const n of hours)tab('period',n===1?'本小时':n===168?'近 7 天':'近 '+n+' 小时',n,()=>length=n);
+const metrics={unique_ips:'不同 IP',players:'游玩人数',avg_seconds:'人均时长'};
+for(const k in metrics)tab('metric',metrics[k],k,()=>choice=k);
+function read(r){
+ return date(r.hour).slice(5)+'　'+r.unique_ips+' 个 IP　'+r.players+' 人游玩　人均 '+(r.players?span(r.avg_seconds):'—')
+}
+function draw(){
+ for(const id of ['period','metric'])for(const el0 of el(id).children)
+   el0.setAttribute('aria-pressed',el0.dataset.key===String(id==='period'?length:choice));
+ const rows=data.rows.slice(-length),last=rows.at(-1),s=data.periods[length];
+ const cards=[['本小时不同 IP',fmt(last.unique_ips),'本小时打开首页 '+fmt(last.page_views)+' 次'],
+   ['游玩人数',fmt(s.players),'按账号去重'],['人均游玩时长',s.players?span(s.avg_seconds):'—','总时长 '+total(s.play_ms)],
+   ['新增账号',fmt(s.signups),'发布作品 '+fmt(s.uploads)+' 张']];
+ el('cards').innerHTML=cards.map(([k,v,sub])=>'<article><p>'+k+'</p><b>'+v+'</b><small>'+sub+'</small></article>').join('');
+ el('label').textContent=length>24?'近 24 小时趋势':'每小时趋势';
+ const n=Math.min(length,24),values=rows.slice(-n),skip=n-values.length;
+ el('readout').textContent=read(last);
+ const scale=Math.max(1,...values.map(r=>r[choice]));
+ const plot=el('plot');plot.replaceChildren();
+ for(let i=0;i<n;i++){
+   const row=values[i-skip],slot=document.createElement(row?'button':'div');
+   slot.className='col'+(!row?' off':row.partial?' partial':'');
+   if(row){
+      const name=read(row);
+      slot.title=name;slot.setAttribute('aria-label',name);
+      slot.onfocus=slot.onpointerenter=slot.onclick=()=>el('readout').textContent=name;
+      const bar=document.createElement('i');bar.style.height=(row[choice]/scale*94)+'%';slot.append(bar)
+   }
+   if(n<9||i%3===0||i===n-1){
+      const label=document.createElement('span');
+      label.textContent=pad((Number(last.hour.slice(11,13))-n+1+i+24)%24)+'时';slot.append(label)
+   }
+   plot.append(slot)
+ }
+ el('detail').innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+date(r.hour)+(r.partial?'<em>部分</em>':'')+'</td><td>'+[r.unique_ips,r.page_views,r.players,r.players?span(r.avg_seconds):'—',total(r.play_ms),r.signups,r.uploads].join('</td><td>')+'</td></tr>').join('');
+}
+el('download').onclick=()=>{
+ const header='小时起点,不同 IP,首页打开,游玩人数,人均秒数,总秒数,新增账号,发布作品,非完整小时';
+ const lines=data.rows.slice(-length).map(r=>[r.hour,r.unique_ips,r.page_views,r.players,r.avg_seconds,r.play_ms/1000,r.signups,r.uploads,r.partial?'是':'否'].join(','));
+ const url=URL.createObjectURL(new Blob(['\ufeff'+[header,...lines].join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='观鸟模拟器_'+data.updated.slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1600)
+};
+draw()
+</script>
+</body></html>

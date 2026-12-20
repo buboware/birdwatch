@@ -1,0 +1,84 @@
+#load{background:#082226;z-index:42;overflow:hidden;display:block;isolation:isolate;letter-spacing:.063em;color:#ffeab6;transition:opacity .39s ease-out}
+#load.ready{pointer-events:none;opacity:0}
+#load canvas{position:static;inset:auto;pointer-events:none;image-rendering:pixelated;display:block;height:auto;width:100%}
+#load #vista{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#load:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 46%,transparent 38%,#04141b53 85%,#030e15a3),linear-gradient(transparent 63%,#04181a21 76%,#05161c81)}
+#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.voxelName{text-align:center;display:flex;flex-direction:column;align-items:center;row-gap:clamp(4px,1.17vh,16px);margin:0 0 .9vh}
+.voxelName span{color:#ffdb8a;display:flex;align-items:center;gap:1.35em;letter-spacing:.28em;white-space:nowrap;font:700 clamp(10px,1.46vh,16px) ui-monospace,Menlo,monospace;text-shadow:0 2px #382f36}
+.voxelName span:before,.voxelName span:after{content:'';height:.4em;width:.4em;background:currentColor;box-shadow:0 2px #74563e}
+#load #groveTitle{width:min(71vw,47.5vh,540px);filter:drop-shadow(0 4px 14px #01141ccc)}
+#load #grove{width:min(101vw,78vh,980px);flex-shrink:0;filter:drop-shadow(0 1.55vh 2.8vh #021b2a42)}
+#progressWorld{width:min(67vw,45vh,512px);margin:1.2vh 0 0;display:flex;gap:12px;flex-direction:column}
+#blocks{height:clamp(10px,1.67vh,20px);position:relative;padding:2px;background:#081b22;box-shadow:0 0 0 2px #98b6a0,0 0 0 4px #071a1e,0 4px 0 2px #0b1218}
+#blocksIn{height:100%;width:100%;transform:scaleX(0);transform-origin:0 0;transition:transform .276s steps(8,end);background:linear-gradient(180deg,#fff7a2 20%,#f8c969 20% 74%,#c78842 74%)}
+#blocks:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(4% - 2px),#10201d 0 4%)}
+#stageLine{display:flex;justify-content:space-between;align-items:center;color:#e0e9d5;font:500 clamp(11px,1.57vh,17px) "PingFang SC",system-ui;letter-spacing:.115em;text-shadow:0 2px #050f17}
+#loadCount{font:600 1.13em Menlo,monospace;color:#ffdc89;letter-spacing:.04em}
+@media(max-aspect-ratio:3/4){.voxelName{margin-bottom:3vh}#progressWorld{margin-top:3vh;width:73vw}#load #groveTitle{width:76vw}}
+@media(max-height:490px){#progressWorld{width:55vh;gap:7px}.voxelName span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#load,#blocksIn{transition:none}}
+
+/* Keep the animated clearing visible while full-resolution meshes arrive. */
+#qualityChoice[hidden],#qualityChoice [hidden],#qualityActions [hidden]{display:none!important}
+#load #progressWorld{width:min(91vw,446px,67vh);align-items:stretch}
+#qualityChoice{margin:5px -15px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px 14px 19px;border-radius:23px;background:linear-gradient(118deg,#f3ffed21,#c6f6dc0c),#072620a8;border:1px solid #e8fff238;box-shadow:0 9px 28px #04130f31,inset 0 1px #ffffff33,inset 0 -1px 2px #06241957;backdrop-filter:blur(19px) saturate(1.4);-webkit-backdrop-filter:blur(19px) saturate(1.4);text-shadow:none;letter-spacing:.02em;color:#f7fff5}
+#qualityCopy{display:grid;gap:4px;text-align:left;line-height:1.48}
+#qualityChoice b{font:600 15px/1.4 system-ui,"PingFang SC",sans-serif}
+#qualityChoice span{font-size:12px;color:#deeee4}
+#qualityChoice button{font-family:inherit;flex:none;min-height:41px;white-space:nowrap;font-size:14px;font-weight:620;letter-spacing:.025em;border-radius:15px;display:flex;gap:5px;padding:0 14px;align-items:center;transition:transform .23s ease,background-color .18s}
+#qualityChoice button:active{transform:scale(.96)}
+#qualityChoice #joinEarly{color:#14392d;background:linear-gradient(#f9fff5,#d3efdc);border:1px solid #ffffffb0;box-shadow:inset 0 2px 2px white,inset 0 -1.5px 2px #93b19a7a,0 3px 10px #001b1254}
+#qualityChoice #joinEarly:hover{background:white}
+#qualityChoice button:focus-visible{outline:3px solid #ffdd93;outline-offset:3px}
+#qualityChoice svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px),(max-height:540px){
+ #load #progressWorld{width:min(88vw,400px)}
+ #load #grove{width:min(99vw,66vh)}
+ #qualityChoice{margin:0 -4px;padding:10px 11px;gap:6px;border-radius:17px}
+ #qualityChoice b{font-size:13px}#qualityChoice span{font-size:11px}
+ #qualityChoice button{font-size:12px;min-height:36px;padding:0 10px;border-radius:12px}
+}
+@media(max-height:430px){
+ #load .voxelName{margin-bottom:0}
+ #load #progressWorld{margin-top:0}
+}
+/* One composition, from the first byte until the first frame. */
+#splash{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#qualityChoice{min-height:88px}
+#qualityCopy{min-width:0}
+#qualityActions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
+#qualityChoice #joinEarly,#loadPulse{width:108px;min-height:44px;justify-content:center}
+#qualityChoice #retryDetail{padding-inline:9px;border:0;background:#f8fcfc15}
+#loadPulse{display:flex;align-items:center;gap:5px;border-radius:15px;background:#c9f6e70e;border:1px solid #d6fce91e}
+#loadPulse i{width:6px;height:6px;border-radius:1px;background:#ffdb8a;animation:loadBeat 1.2s steps(5,end) infinite both}
+#loadPulse i:nth-child(2){animation-delay:.14s}
+#loadPulse i:nth-child(3){animation-delay:.28s}
+@keyframes loadBeat{0%,55%,100%{transform:none;opacity:.45}27%{transform:translateY(-4px);opacity:1}}
+#qualityChoice button{touch-action:manipulation}
+#stageLine{font-variant-numeric:tabular-nums;min-height:1.65em;line-height:1.2}
+#loadAction{white-space:nowrap}
+@media(max-width:520px),(max-height:540px){
+ #qualityChoice{min-height:79px}
+ #qualityChoice #joinEarly,#loadPulse{width:92px;min-height:44px}
+ #qualityChoice #joinEarly{padding:0 7px}
+ #qualityChoice:has(#retryDetail:not([hidden])) #qualityActions{flex-direction:row-reverse}
+ #qualityChoice:has(#retryDetail:not([hidden])) #retryDetail{font-size:12px;padding:0 5px}
+ #qualityCopy{gap:2px}
+ #qualityExplain{line-height:1.38;min-height:2.76em}
+}
+@media(max-height:490px){
+ #load #grove{width:clamp(110px,62vh,305px)}
+ #load #progressWorld{gap:5px;width:min(72vw,420px)}
+ #load #groveTitle{width:min(47vw,39vh)}
+ #qualityChoice{min-height:64px;padding-block:7px}
+ #qualityExplain{min-height:1.38em}
+}
+@media(max-height:354px){#load .voxelName span{display:none}#load #grove{width:57vh}}
+@media(max-width:355px) and (min-height:490px){
+ #qualityChoice{padding:9px 8px;gap:4px}
+ #qualityChoice #joinEarly,#loadPulse{width:80px}
+ #qualityChoice #joinEarly svg{display:none}
+ #qualityChoice:has(#retryDetail:not([hidden])) #qualityActions{flex-direction:column-reverse;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){#loadPulse i{animation:none}}
