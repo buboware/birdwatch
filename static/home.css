@@ -437,3 +437,8 @@ dialog.ideaPanel{width:min(610px,94vw);max-height:min(86dvh,830px);padding:0 27p
 }
 @media(max-width:375px){.gateNote{column-gap:8px}.gateNote .i{display:none}.gateNote span{padding-left:7px}}
 @media(max-height:500px){dialog.ideaPanel{max-height:95dvh}.ideaPanel .dialogHead{padding:8px 0}.ideaPanel #ideaBody{min-height:68px}}
+#launchTip:not([hidden]){display:flex;grid-column:1/-1;align-items:center;gap:12px;padding:12px 4px 2px;color:#255348;font-size:13px;line-height:1.55}
+#launchTip span{flex:1}
+#dismissTip{flex:none;min-height:40px;padding-inline:4px;font-size:13px;font-weight:650;color:#096350}
+#launch.firstLaunch{outline:2px solid #15957780;outline-offset:3px}
+@media(max-width:720px){#launchTip:not([hidden]){padding-top:5px;gap:8px}}

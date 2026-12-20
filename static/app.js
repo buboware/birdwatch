@@ -41,7 +41,7 @@ function setLogin(mode){
  $('otherTip').textContent=mode?tr('第一次来？'):tr('已有账号？');
  $('otherMode').textContent=mode?tr('创建新账号'):tr('用登录码登录');
  $('joinButton').querySelector('span').textContent=mode?tr('登录'):tr('进入大厅');
- $('greeting').textContent=mode?tr('欢迎回来，继续你的观鸟之旅。'):tr('取一个名字，开始你的雨林之旅。');
+ $('greeting').textContent=mode?tr('欢迎回来，继续你的观鸟之旅。'):tr('先取个用户名进入大厅，再点「进入游戏」。');
  message(mode?tr('登录码可以在已登录设备的「我的账号」里生成。'):'');
 }
 $('otherMode').onclick=()=>{setLogin(!codeMode);fieldName.focus()};
@@ -180,8 +180,33 @@ async function showFeed(mode){
  try{const c=await community();await Promise.all([c.loadBoard(mode),c.refreshLeaders()])}
  catch(e){alertError(e)}
 }
+const guideKey='bird.launchTip.v1';
+let guided=false;
+function dismissLaunchTip(){
+ const tip=$('launchTip');
+ if(!tip||tip.hidden)return;
+ tip.hidden=true;
+ $('launch').removeAttribute('aria-describedby');
+ $('launch').classList.remove('firstLaunch');
+ try{localStorage.setItem(guideKey,'1')}catch{}
+}
+function welcomePlayer(){
+ const tip=$('launchTip'),button=$('launch');
+ if(!tip||guided||state.frame||!state.me)return;
+ try{if(localStorage.getItem(guideKey))return}catch{}
+ guided=true;
+ tip.hidden=false;
+ button.setAttribute('aria-describedby','launchSteps');
+ button.classList.add('firstLaunch');
+ $('dismissTip').onclick=()=>{dismissLaunchTip();button.focus({preventScroll:true})};
+ requestAnimationFrame(()=>{
+   if(tip.hidden||$('lobby').hidden)return;
+   if(tip.getBoundingClientRect().bottom>innerHeight)tip.scrollIntoView({block:'nearest'});
+   try{localStorage.setItem(guideKey,'1')}catch{}
+ })
+}
 async function prepareMap(){
- try{const {fieldMap}=await import('./map.js');if(!field)field=fieldMap((spot,sun,mode)=>launch(spot,sun,false,mode));field.resize()}
+ try{const {fieldMap}=await import('./map.js');if(!field)field=fieldMap((spot,sun,mode)=>launch(spot,sun,false,mode));field.resize();welcomePlayer()}
  catch(e){alertError(e)}
 }
 $('openAlbum').onclick=()=>openAlbum();
@@ -206,6 +231,7 @@ async function enter(user,local=false){
 }
 function launch(spot,sun,library=false,mode="online"){
  if(state.frame)return;
+ if(!library)dismissLaunchTip();
  const frame=document.createElement('iframe');
  field?.depart();
  state.frame=frame;state.library=library;state.y=window.scrollY;

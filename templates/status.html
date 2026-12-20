@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>$title · $brand</title>
+<link rel="icon" href="/static/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8f6;color:#18342d;font:15px/1.5 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header,main{max-width:1050px;margin:auto;padding:0 24px}header,nav,.row,.brand,.counter,footer{display:flex;align-items:center;gap:16px}
+header{min-height:80px;justify-content:space-between;border-bottom:1px solid #dce6e1}
+a{color:#08654f;text-decoration:none}a:hover{text-decoration:underline}.brand{color:inherit;font-size:18px;font-weight:700;gap:9px}.brand img{width:38px}
+main{padding-block:36px}h1,h2{font-size:18px;font-weight:650;margin:0}section{background:white;border:1px solid #dfe9e3;border-radius:21px;padding:25px;box-shadow:0 8px 26px #16342304;min-width:0}
+.counter{gap:32px;margin-bottom:32px}.counter strong{font-size:clamp(40px,6vw,60px);font-weight:620;letter-spacing:-.04em;line-height:1.16}.counter>div+div{border-left:1px solid #dfe9e3;padding-left:32px;color:#14735d}
+small,footer,.counter h1,.counter span{font-size:14px;color:#5a7068;font-weight:450}.counter span{display:block}.row{justify-content:space-between;gap:6px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:18px;align-items:start}
+.tabs{gap:1px;background:#edf3ef;padding:3px;border-radius:12px}.tabs a{font-size:13px;padding:7px 12px;color:#455f56;border-radius:9px}.tabs a[aria-current=true]{color:white;background:#08684f}
+svg{width:100%;margin-top:24px;display:block;overflow:visible;font-size:15px;fill:#5c786e}
+.tip{opacity:0;pointer-events:none}.point:hover .tip{opacity:1}.point{cursor:crosshair}
+ul{padding:0;margin:16px 0 0;list-style:none}li{display:flex;gap:12px;align-items:center;padding:13px 0;border-top:1px solid #edf1ef;overflow-wrap:anywhere}
+li:before{content:"";background:#61a18b;width:7px;height:7px;border-radius:100%;flex:none}
+footer{margin-top:24px;gap:12px}.pages{justify-content:space-between;font-size:14px}
+@media(max-width:770px){.grid{grid-template-columns:1fr}header,main{padding-inline:15px}main{padding-block:24px}header{min-height:66px;font-size:13px}.brand{font-size:15px;gap:6px}.brand img{width:30px}header nav{gap:12px;flex:none}section{padding:18px}.counter{margin-bottom:22px}.tabs a{padding:7px 9px}h2{font-size:16px}svg{font-size:19px;margin-top:16px}.row{flex-wrap:wrap}.tip text{font-size:16px}}
+@media(max-width:420px){header a.home{display:none}.counter{gap:20px}.counter>div+div{padding-left:20px}.tabs a{padding-inline:7px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/static/mark.svg" alt="">$brand</a><nav><a href="$other">$toggle</a><a class="home" href="/"> $home ↗</a></nav></header>
+<main>
+<div class="counter"><div><h1>$registered</h1><strong id="registered">$total</strong></div><div><span>$today</span><strong id="today">+$new</strong></div></div>
+<div class="grid">
+<section><div class="row"><h2>$trend</h2><nav class="tabs">$tabs</nav></div>
+<svg viewBox="0 0 666 227" role="img" aria-label="$trend · $total">
+<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#2d9b79" stop-opacity=".22"/><stop offset="1" stop-color="#2d9b79" stop-opacity=".01"/></linearGradient></defs>
+$grid<polygon fill="url(#area)" points="54,186 $points 628,186"/>
+<polyline points="$points" fill="none" stroke="#08745d" stroke-width="3.5" stroke-linejoin="round"/>$dots
+</svg>
+</section>
+<section><div class="row"><h2>$list_title</h2><small>$order</small></div><ul>$names</ul><nav class="pages">$nav</nav></section>
+</div>
+<footer>$updated · UTC+8 <a href="">↻ $refresh</a></footer>
+</main>
+</body></html>

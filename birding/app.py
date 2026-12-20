@@ -10,14 +10,14 @@ from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, Response, WebSocket
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import board, usage
+from . import board, usage, status
 from .world import Reserve
 from .storage import ROOT, STATIC, Store, allow, digest, now, token, write
 from .uploads import (Access, Body, Comment, Feedback, Name, Publication, Receipt, Vote, clean_name,
@@ -49,7 +49,7 @@ class CompressText:
 
     async def __call__(self, scope, receive, send):
         url = scope.get('path','')
-        if (scope.get('method')=='GET' and (url in ('/','/play') or
+        if (scope.get('method')=='GET' and (url in ('/','/play','/status') or
                 (url.startswith('/static/') and url.endswith(('.js','.css','.json','.svg'))))
                 and not Request(scope).headers.get('range')):
             return await self.gzip(scope,receive,send)
@@ -118,7 +118,7 @@ class LimitedRequests:
                     headers.append((b'cache-control',cache))
                 elif not any(k==b'cache-control' for k,v in headers):
                     headers.append((b'cache-control',b'no-store'))
-                if url in ('/','/play'):
+                if url in ('/','/play','/status'):
                     mirror = (b' https://raw.githubusercontent.com/buboware/birdwatch-assets/'
                               if url == '/play' else b'')
                     headers.append((b'content-security-policy', b"default-src 'self'; script-src 'self'; "
@@ -206,6 +206,14 @@ def create_app(directory=None,secure=None):
     def health(db=db_dep):
         db.execute('SELECT id FROM users LIMIT 1')
         return {'ok':True,'service':'birdwatch'}
+
+    @app.head('/status')
+    @app.get('/status')
+    def registrations(request: Request, period: Literal['24h','7d','30d']='24h',
+                      lang: Literal['zh','en'] | None=None, page: int=Query(1,ge=1), db=db_dep):
+        language = lang or ('en' if request.headers.get('accept-language','').lower().startswith('en') else 'zh')
+        return HTMLResponse(status.render(db,period,page,language),
+                            headers={'X-Robots-Tag':'noindex, nofollow', 'Cache-Control':'no-store'})
 
     @app.head('/')
     @app.get('/')

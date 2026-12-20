@@ -28,7 +28,7 @@
    <div class="gateCenter">
     <div class="kicker"><span class="ruler"></span>BIRDWATCHING</div>
     <h1>观鸟模拟器</h1>
-    <p id="greeting">取一个名字，开始你的雨林之旅。</p>
+    <p id="greeting">先取个用户名进入大厅，再点「进入游戏」。</p>
     <form id="join">
      <label for="name" id="nameLabel">用户名</label>
      <div class="lg-field">
@@ -115,6 +115,10 @@
        <button data-tab="offline" aria-pressed="false" title="独自探索，不同步位置，不计入热力"><i data-icon="user"></i>离线</button>
       </div>
       <button id="launch" class="lg-button primary wide"><span>进入游戏</span><i data-icon="arrow"></i></button>
+      <div id="launchTip" hidden data-prism-optical-ignore>
+       <span id="launchSteps" role="status">点「进入游戏」即可出发。也可以先在地图上选起点，再选时间和联机或离线模式。</span>
+       <button type="button" id="dismissTip" class="textButton">知道了</button>
+      </div>
      </div>
     </div>
     <div class="footnote"><span id="mapHint">拖动地图，点按选址</span><button class="textButton feedbackLink" id="compactFeedback"><i data-icon="comment"></i>反馈意见</button><button class="textButton guide"><i data-icon="keyboard"></i>操作指南</button></div>
