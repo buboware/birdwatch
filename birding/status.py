@@ -1,10 +1,10 @@
-"""Public registration totals. Only display names and aggregate counts leave here."""
+"""Public registration counts and playtime totals. Never include private identifiers."""
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from html import escape
 from string import Template
 
-from .storage import ROOT, now
+from .storage import ROOT, digest, now
 
 HOUR = 3600000
 ZONE = timezone(timedelta(hours=8))
@@ -37,8 +37,18 @@ def render(db, period, page, lang):
                                   + MEMBERS, (midnight,)).fetchone()
         pages = max(1, (total + PAGE - 1)//PAGE)
         page = min(pages, page)
-        people = db.execute('SELECT name ' + MEMBERS + ' ORDER BY id DESC LIMIT ? OFFSET ?',
+        people = db.execute('SELECT name,public_id ' + MEMBERS + ' ORDER BY id DESC LIMIT ? OFFSET ?',
                             (PAGE, (page-1)*PAGE)).fetchall()
+        # Use the same player key as usage.pulse for website and linked itch sessions.
+        # Anonymous players have their own namespace and no registered username.
+        keys = [digest('usage/'+row[1])[:16] for row in people]
+        totals = {}
+        if keys:
+            marks = ','.join('?' for _ in keys)
+            rows = db.execute(f"""SELECT player, sum(play_ms),
+                count(DISTINCT (hour + 28800000) / 86400000)
+                FROM usage_players WHERE player IN ({marks}) GROUP BY player""", keys)
+            totals = {player:(ms, days) for player,ms,days in rows}
         counts = dict(db.execute('SELECT (created+?)/? AS bucket,count(*) ' + MEMBERS +
                                  ' AND created>=? GROUP BY bucket',
                                  (8*HOUR, step, first*step-8*HOUR)))
@@ -76,7 +86,27 @@ def render(db, period, page, lang):
         return f'/status?period={span}&amp;page={p}&amp;lang={code}'
     tabs = ''.join(f'<a href="{link(span=k)}" aria-current="{str(k==period).lower()}">{name}</a>'
                    for k,name in [('24h',tr('24 小时','24h')),('7d',tr('7 天','7d')),('30d',tr('30 天','30d'))])
-    names = ''.join(f'<li><bdi>{escape(row[0])}</bdi></li>' for row in people)
+    def duration(ms):
+        if not ms:
+            return '0' + tr(' 秒', 's')
+        if ms < 1000:
+            return '&lt;1' + tr(' 秒', 's')
+        minutes, seconds = divmod(ms//1000, 60)
+        hours, minutes = divmod(minutes, 60)
+        if hours:
+            return tr(f'{hours} 小时 {minutes} 分', f'{hours}h {minutes:02}m')
+        if minutes:
+            return tr(f'{minutes} 分 {seconds} 秒', f'{minutes}m {seconds:02}s')
+        return tr(f'{seconds} 秒', f'{seconds}s')
+
+    lines = []
+    for row, key in zip(people, keys):
+        ms, days = totals.get(key, (0, 0))
+        lines.append(f'<tr><th scope="row"><bdi>{escape(row[0])}</bdi></th>'
+                     f'<td>{duration(ms)}</td><td>{days:,}</td></tr>')
+    names = ''.join(lines)
+    if not names:
+        names = '<tr><td colspan="3">'+tr('暂无注册玩家','No registrations yet')+'</td></tr>'
     nav = ''
     if pages > 1:
         if page > 1:
@@ -93,4 +123,5 @@ def render(db, period, page, lang):
         updated=date(stamp).strftime('%m/%d %H:%M'), refresh=tr('刷新','Refresh'),
         tabs=tabs, grid=''.join(grid), points=' '.join(line), dots=''.join(dots),
         list_title=tr('用户名','Usernames'), order=tr('按注册时间倒序','Newest first'),
-        names=names or tr('暂无注册玩家','No registrations yet'), nav=nav)
+        player=tr('玩家名','Player'), playtime=tr('累计时长','Total playtime'),
+        days=tr('活跃天数','Days active'), names=names, nav=nav)
