@@ -29,6 +29,21 @@ CREATE VIEW IF NOT EXISTS usage_hourly AS
            coalesce(round(avg(p.play_ms)/1000.,2),0) AS avg_seconds
     FROM usage_hours h LEFT JOIN usage_players p ON h.hour=p.hour GROUP BY h.hour;
 
+-- An account can play on the site and on itch in one hour. Store the
+-- itch portion separately so neither the number of players nor time doubles.
+CREATE TABLE IF NOT EXISTS usage_itch (
+    hour INTEGER NOT NULL, player BLOB NOT NULL, joined INTEGER NOT NULL,
+    PRIMARY KEY(hour,player)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS usage_itch_time (
+    hour INTEGER NOT NULL, player BLOB NOT NULL, play_ms INTEGER NOT NULL,
+    PRIMARY KEY(hour,player), CHECK(play_ms BETWEEN 1 AND 3600000)
+) WITHOUT ROWID;
+CREATE VIEW IF NOT EXISTS usage_itch_hourly AS
+    SELECT i.hour, count(*) AS players, sum(i.joined) AS multiplayer,
+           sum(t.play_ms) AS play_ms, round(avg(t.play_ms)/1000.,2) AS avg_seconds
+    FROM usage_itch i JOIN usage_itch_time t USING (hour,player) GROUP BY i.hour;
+
 -- Disposable deduplication data, kept apart from permanent counters.
 CREATE TABLE IF NOT EXISTS usage_keys (
     hour INTEGER PRIMARY KEY, secret BLOB NOT NULL);
@@ -60,6 +75,16 @@ def prune(db,t):
 
 
 def setup(db):
+    old = db.execute("SELECT sql FROM sqlite_master WHERE type='view' AND name='usage_itch_hourly'").fetchone()
+    if old and 'usage_itch_time' not in old[0]:
+        # The original guest-only client had no overlap with site accounts.
+        with write(db):
+            db.execute('DROP VIEW usage_itch_hourly')
+            db.execute("""CREATE TABLE IF NOT EXISTS usage_itch_time (
+                hour INTEGER NOT NULL, player BLOB NOT NULL, play_ms INTEGER NOT NULL,
+                PRIMARY KEY(hour,player), CHECK(play_ms BETWEEN 1 AND 3600000)) WITHOUT ROWID""")
+            db.execute("""INSERT OR IGNORE INTO usage_itch_time
+                SELECT i.hour,i.player,p.play_ms FROM usage_itch i JOIN usage_players p USING (hour,player)""")
     db.executescript(SCHEMA)
     with write(db):
         t=now()
@@ -114,12 +139,13 @@ def visit(db,host,view=False):
         log.warning('Could not update the hourly visit count',exc_info=True)
 
 
-def _credit(db,player,start,end):
+def _credit(db,player,start,end,*,source=False):
     """Credit the union of confirmed play intervals, including overlapping tabs."""
     # The overlap window only has to cover the longest accepted pulse gap.
     # Keep a merged span until no later report can overlap it.
+    stream=b'itch/'+player if source else player
     spans=db.execute("""SELECT first,last FROM usage_spans
-                       WHERE player=? AND first<=? AND last>=?""",(player,end,start)).fetchall()
+                       WHERE player=? AND first<=? AND last>=?""",(stream,end,start)).fetchall()
     cursor=start
     while cursor<end:
         hour=hour_of(cursor)
@@ -128,20 +154,21 @@ def _credit(db,player,start,end):
         fresh=stop-cursor-overlap
         if fresh>0:
             db.execute('INSERT OR IGNORE INTO usage_hours(hour) VALUES (?)',(hour,))
-            db.execute("""INSERT INTO usage_players VALUES(?,?,?)
+            table='usage_itch_time' if source else 'usage_players'
+            db.execute(f"""INSERT INTO {table} VALUES(?,?,?)
                 ON CONFLICT(hour,player) DO UPDATE SET play_ms=play_ms+excluded.play_ms""",
                        (hour,player,fresh))
         cursor=stop
     if spans:
-        db.execute('DELETE FROM usage_spans WHERE player=? AND first<=? AND last>=?',(player,end,start))
+        db.execute('DELETE FROM usage_spans WHERE player=? AND first<=? AND last>=?',(stream,end,start))
         start=min(start,min(a for a,b in spans))
         end=max(end,max(b for a,b in spans))
-    db.execute('INSERT INTO usage_spans VALUES(?,?,?)',(player,start,end))
+    db.execute('INSERT INTO usage_spans VALUES(?,?,?)',(stream,start,end))
 
 
-def pulse(db,host,account,tab,seq,action):
+def pulse(db,host,account,tab,seq,action,*,itch=None,linked=False):
     """Accept only server-timed intervals, never a duration from the browser."""
-    player=digest('usage/'+account)[:16]
+    player=digest(('usage/itch/' if itch and not linked else 'usage/')+account)[:16]
     tab=bytes.fromhex(tab)
     with write(db):
         t=now()
@@ -154,6 +181,12 @@ def pulse(db,host,account,tab,seq,action):
             _visit(db,packed(host),t)
         if previous and previous[2] and action!='start' and 0<t-previous[1]<=MAX_GAP:
             _credit(db,player,previous[1],t)
+            if itch:
+                _credit(db,player,previous[1],t,source=True)
+                for hour in range(hour_of(previous[1]),t,HOUR):
+                    db.execute("""INSERT INTO usage_itch VALUES(?,?,?)
+                        ON CONFLICT(hour,player) DO UPDATE SET joined=max(joined,excluded.joined)""",
+                        (hour,player,int(itch=='live')))
         # Keep a short tombstone after stop so an older in-flight beat cannot reopen it.
         db.execute("""INSERT INTO usage_tabs VALUES (?,?,?,?,?)
            ON CONFLICT(player,tab) DO UPDATE SET seq=excluded.seq,stamp=excluded.stamp,

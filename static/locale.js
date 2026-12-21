@@ -2,6 +2,11 @@
 (function(){
 'use strict';
 const copy=Object.freeze({
+ "请允许弹出窗口，再试一次。": "Allow pop-ups, then try again.",
+ "在官网窗口中确认发布。": "Confirm the photo in the website window.",
+ "已发布": "Published",
+ "已拍摄　·　B 查看相册": "Photo saved  ·  Press B for album",
+ "已保存在此浏览器中。请导出想长期保留的照片。": "Saved in this browser. Export any photos you want to keep.",
  "走入雨林河谷，在晨光与月色里找鸟、拍照，分享你的观鸟作品。": "Explore a rainforest valley from dawn to moonrise. Find birds, photograph them in the wild and share your best shots.",
  "观鸟模拟器 · BUBOWARE": "Birdwatching Simulator · BUBOWARE",
  "观鸟模拟器": "Birdwatching Simulator",

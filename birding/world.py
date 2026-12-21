@@ -223,8 +223,12 @@ class Reserve:
         if not user:
             await ws.close(1008)
             return
-        p = Walker(user['id'],user['name'],int(user['public_id'][:4],16)%12)
         await ws.accept()
+        await self.share(ws, user, identify=identify)
+
+    async def share(self, ws, user, *, identify=None, visit=None):
+        # Callers establish either a validated local account or a new guest.
+        p = Walker(user['id'],user['name'],int(user['public_id'][:4],16)%12)
         check = time.monotonic()
         budget = 12
         last, previous = check, None
@@ -238,6 +242,11 @@ class Reserve:
                 budget = min(12,budget+(now-last)*16)-1
                 last = now
                 text = packet.get('text')
+                if visit and text in ('+', '-') and budget >= 0:
+                    if not await visit.control(text):
+                        await ws.close(1008)
+                        return
+                    continue
                 a = p.state if text == '=' else parse(text)
                 if budget<0 or not a:
                     await ws.close(1008)
@@ -245,7 +254,9 @@ class Reserve:
                 if p.state and self.players.get(p.uid) is not p:
                     await ws.close(4001)
                     return
-                if now-check>20:
+                if visit:
+                    await visit.update(visit.active)
+                if identify and now-check>20:
                     check = now
                     if not await asyncio.to_thread(identify):
                         await ws.close(4003)

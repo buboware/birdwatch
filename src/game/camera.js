@@ -9,7 +9,7 @@ const el=s=>document.getElementById(s);
 const repaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 class Strips{
  constructor(){
-    this.src='/static/strips.js';
+    this.src='static/strips.js';
     this.worker=new Worker(this.src);
     this.blocks=[];this.pending=null;
     this.worker.onmessage=e=>{
@@ -179,7 +179,7 @@ export class Telephoto {
          this.error=String(err);photo.storage='failed';this.storageWarning?.(raw.id,true);return null
       });
       photo.elapsed=(performance.now()-start)/1000;
-      const saved=document.body.classList.contains('handheld')?tr('已存入相册'):tr('已拍摄　·　B 查看或发布');
+      const saved=document.body.classList.contains('handheld')?tr('已存入相册'):import.meta.itch?tr('已拍摄　·　B 查看相册'):tr('已拍摄　·　B 查看或发布');
       if(flight||thermal){
          this.flash(saved)
       }else{

@@ -28,8 +28,8 @@ const devices=['bin','lens','radio','ir'];
 const button=(id,sym,title,style='')=>'<button type="button" class="'+style+'" id="touch-'+id+'" aria-label="'+title+'" title="'+title+'">'+sym+'</button>';
 const stick=(id,label)=>'<div id="touch-'+id+'" class="joy" role="group" aria-label="'+label+'">'+
     '<div class="joyTrack"><i></i><i></i><i></i><i></i><b class="nub"></b></div><span>'+label+'</span></div>';
-const menuItems=()=>[['home','target',tr('归位')],['river','wave',tr('河畔')],['light','sun',tr('光照')],['mist','mist',tr('雾气')],
-  ['audio','volume',tr('环境声')],['full','expand',tr('全屏')],['hide','eye',tr('净屏')],['exit','exit',tr('返回大厅')]];
+const menuItems=()=>[['light','sun',tr('光照')],['mist','mist',tr('雾气')],
+  ['audio','volume',tr('环境声')],['full','expand',tr('全屏')],['hide','eye',tr('净屏')],['exit','exit',tr(import.meta.itch?'返回主菜单':'返回大厅')]];
 const view=key=>el('touch-'+key);
 function markup(){
   const tools=devices.map((k,i)=>button('tool'+(i+1),el(k).querySelector('svg').outerHTML+
@@ -202,7 +202,7 @@ export function touchDeck(ctx){
  for(const [name] of menuItems())act('menu-'+name,()=>{
     if(name==='exit'){window.fieldExit?.();return}
     if(name==='hide')reset();
-    el(name).click();showMenu(!['home','river','hide','full'].includes(name))
+    el(name).click();showMenu(!['hide','full'].includes(name))
  });
  document.addEventListener('pointerdown',e=>{
     if(!panel.hidden&&!panel.contains(e.target)&&!menu.contains(e.target))showMenu(false)

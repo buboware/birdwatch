@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/static/mark.svg">
+<title>Birdwatching Simulator</title>
+<style>
+:root{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#193833;background:#132a24;color-scheme:light;--pine:#126653;--paper:#f6f8f3}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4vw,40px);background:linear-gradient(140deg,#11261c56,#122922cb),url('/static/photos/14-full.webp') center/cover fixed}
+main{width:min(100%,440px);border-radius:26px;background:var(--paper);overflow:hidden;box-shadow:0 25px 78px #07191462}
+header,footer,.tabs{display:flex;align-items:center;justify-content:space-between}
+header{padding:20px 25px 0;font-size:13px;font-weight:650;letter-spacing:.015em}header span{display:flex;align-items:center;gap:9px}
+header img{width:25px}small{font:650 12px system-ui;letter-spacing:.07em;color:#5f7770}
+section{padding:24px 26px 26px}h1{font-size:26px;line-height:1.18;letter-spacing:-.035em;margin:0 0 10px;text-wrap:balance}p{margin:9px 0 16px;color:#516860;font-size:14px}
+label{display:block;margin:14px 0 5px;font-weight:630;font-size:13px}input,button{font:inherit;border-radius:13px;min-height:46px}
+input{display:block;width:100%;background:white;color:inherit;border:1px solid #c2cdc6;padding:10px 12px;font-size:16px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #98b9ac;outline-offset:3px}
+button{background:var(--pine);color:#fff;border:0;width:100%;cursor:pointer;padding:9px 13px;margin-top:16px;font-weight:610;touch-action:manipulation}
+button:disabled{opacity:.6;cursor:wait}button:hover{filter:brightness(1.075)}.tabs{background:#e2eae4;padding:4px;border-radius:13px}
+.tabs button{font-size:13px;min-height:36px;font-weight:600;margin:0;background:transparent;color:#556961;padding:7px;border-radius:10px}
+.tabs [aria-pressed=true]{background:white;box-shadow:0 1px 3px #06281d26;color:var(--pine)}
+footer{gap:1em;border-top:1px solid #d7dfd8;padding:13px 25px;font-size:13px}
+a,footer button{color:var(--pine);font-weight:600;text-decoration:none}
+footer button{background:none;margin:0;padding:0;width:auto;min-height:28px;white-space:nowrap}a:hover{text-decoration:underline}
+#player{font-size:18px;overflow-wrap:anywhere;display:flex;gap:10px;align-items:center;font-weight:670;margin:17px 0}
+#avatar{border-radius:50%;width:39px;height:39px;background:#dbebdf;color:var(--pine);display:grid;place-items:center}
+#preview{display:block;width:100%;max-height:32svh;object-fit:contain;background:#10251e;border-radius:12px;margin:16px 0}
+#code{display:block;text-align:center;letter-spacing:.07em;background:#e1ebe4;padding:12px 0;border-radius:14px;font:650 clamp(20px,5vw,26px)/1.5 ui-monospace,monospace;user-select:all}
+#error{color:#982f21;margin:12px 0 0}#error:empty,[hidden]{display:none!important}
+@media(max-width:360px){header,section,footer{padding-left:18px;padding-right:18px}h1{font-size:23px}}
+</style>
+<script src="/static/itch-link.js" defer></script>
+</head>
+<body>
+<main>
+<header><span><img alt="" src="/static/mark.svg"><b id="brand">Birdwatching Simulator</b></span><small>itch.io</small></header>
+<section>
+<h1 id="headline">Connecting…</h1>
+<p id="message" role="status"></p>
+<form id="signin" hidden>
+<div class="tabs">
+<button type="button" id="new" aria-pressed="true">New player</button>
+<button type="button" id="returning" aria-pressed="false">I have a login code</button>
+</div>
+<label for="value" id="label">Player name</label>
+<input id="value" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16">
+<button type="submit" id="submit"></button>
+</form>
+<div id="identity" hidden>
+<div id="player"><span id="avatar"></span><span id="name"></span></div>
+<div id="photo" hidden>
+<img id="preview" alt="">
+<label id="description" for="caption">Title (optional)</label>
+<input id="caption" maxlength="40" autocomplete="off">
+</div>
+<p id="explain"></p>
+<button type="button" id="confirm"></button>
+</div>
+<div id="result" hidden>
+<output id="code"></output>
+<button id="copy" type="button">Copy code</button>
+</div>
+<p role="alert" id="error"></p>
+</section>
+<footer><a href="/" id="site">Visit the website ↗</a><button type="button" id="close">Close</button></footer>
+</main>
+</body>
+</html>

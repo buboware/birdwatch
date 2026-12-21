@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import board, usage, status
+from . import board, itch, usage, status
 from .world import Reserve
 from .storage import ROOT, STATIC, Store, allow, digest, now, token, write
 from .uploads import (Access, Body, Comment, Feedback, Name, Publication, Receipt, Vote, clean_name,
@@ -49,7 +49,7 @@ class CompressText:
 
     async def __call__(self, scope, receive, send):
         url = scope.get('path','')
-        if (scope.get('method')=='GET' and (url in ('/','/play','/status') or
+        if (scope.get('method')=='GET' and (url in ('/','/play','/status','/itch') or
                 (url.startswith('/static/') and url.endswith(('.js','.css','.json','.svg'))))
                 and not Request(scope).headers.get('range')):
             return await self.gzip(scope,receive,send)
@@ -118,7 +118,7 @@ class LimitedRequests:
                     headers.append((b'cache-control',cache))
                 elif not any(k==b'cache-control' for k,v in headers):
                     headers.append((b'cache-control',b'no-store'))
-                if url in ('/','/play','/status'):
+                if url in ('/','/play','/status','/itch'):
                     mirror = (b' https://raw.githubusercontent.com/buboware/birdwatch-assets/'
                               if url == '/play' else b'')
                     headers.append((b'content-security-policy', b"default-src 'self'; script-src 'self'; "
@@ -166,6 +166,7 @@ def create_app(directory=None,secure=None):
         store.setup()
         with closing(store.connect()) as db:
             usage.setup(db)
+            itch.setup(db)
         reserve.open()
         try:
             yield
@@ -174,6 +175,7 @@ def create_app(directory=None,secure=None):
 
     app = FastAPI(title='观鸟模拟器',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
     app.state.store = store
+    itch.install(app, store, reserve)
     app.add_middleware(CompressText)
     app.add_middleware(LimitedRequests)
     db_dep = Depends(store.connection)
@@ -206,6 +208,17 @@ def create_app(directory=None,secure=None):
     def health(db=db_dep):
         db.execute('SELECT id FROM users LIMIT 1')
         return {'ok':True,'service':'birdwatch'}
+
+    @app.get('/itch')
+    def itch_access():
+        return FileResponse(ROOT/'templates/itch.html', headers={'Cache-Control': 'no-store'})
+
+    @app.post('/api/itch/link')
+    def itch_link(request: Request, user=user_dep, db=db_dep):
+        if request.headers.get('x-bird-user') != user['public_id']:
+            raise HTTPException(409, '账号已切换，请刷新后继续。')
+        limit(db, 'itch-link:'+str(user['id']), 8)
+        return itch.issue(db, request.cookies[COOKIE])
 
     @app.head('/status')
     @app.get('/status')

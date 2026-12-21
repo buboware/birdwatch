@@ -260,7 +260,7 @@ async function countView(p,img,key){
     if(info.added)refreshLeaders()
   }catch{}
 }
-async function showWork(pid,focusInput=false,focusComment=null){
+export async function showWork(pid,focusInput=false,focusComment=null){
  const key=++reading;
  let win=modal('lightbox','<div class="coverLoading">'+ellipsis(tr('打开作品'))+closeButton()+'</div>',tr('查看作品'));
  win.onclose=()=>{

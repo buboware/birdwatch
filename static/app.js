@@ -227,7 +227,19 @@ async function enter(user,local=false){
  if(local)disconnected();else refreshMe(user);
  clearInterval(accountTimer);
  if(!local)accountTimer=setInterval(()=>{if(!document.hidden&&state.me&&!state.frame&&!state.disconnected)syncMe().catch(()=>{})},25000);
- await Promise.all([prepareMap(),showFeed('recommend')]);window.PrismFastOptics?.refresh($('lobby'))
+ // A link from the packaged player opens the existing account's board.
+ const url=new URL(location.href);
+ const mine=!local&&url.searchParams.get('view')==='mine';
+ const work=url.searchParams.get('work');
+ if(mine)guided=true;
+ await Promise.all([prepareMap(),showFeed(mine?'mine':'recommend')]);
+ window.PrismFastOptics?.refresh($('lobby'));
+ if(mine&&state.me?.id===user.id){
+    $('ranking').scrollIntoView({block:'start'});
+    if(/^[1-9][0-9]{0,14}$/.test(work||'')){
+       try{await (await community()).showWork(Number(work))}catch(e){alertError(e)}
+    }
+ }
 }
 function launch(spot,sun,library=false,mode="online"){
  if(state.frame)return;

@@ -1,6 +1,6 @@
 // Only public application files. The player database, session replies, user
 // photographs, uploads and WebSocket traffic never pass through this cache.
-const shell="bird-shell-8d0602ba6b68bf3afc2a";
+const shell="bird-shell-0e2c46cf61d32889eba1";
 const files=[
   "/",
   "/play?mode=offline",
@@ -18,6 +18,7 @@ const files=[
   "/static/gestures.js",
   "/static/home.css",
   "/static/icons.js",
+  "/static/itch-link.js",
   "/static/language.css",
   "/static/leaders.js",
   "/static/library.js",

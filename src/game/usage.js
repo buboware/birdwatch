@@ -1,6 +1,8 @@
+import {trackPlay as trackGuest} from './itch-session.js';
 // The server measures time between pulses. No position, wildlife or camera
 // data is sent. A new visit starts on the first rendered frame, never on load.
-export function trackPlay(win=window){
+export const trackPlay=import.meta.itch?trackGuest:trackSite;
+function trackSite(win=window){
  const doc=win.document;
  if(!win.fieldAccount||win.parent?.fieldDisconnected)return ()=>{};
  const bytes=win.crypto.getRandomValues(new Uint8Array(12));

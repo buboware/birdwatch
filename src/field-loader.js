@@ -1,3 +1,4 @@
+import {account as linkedAccount} from './game/itch-account.js';
 import {tr} from '../static/strings.js';
 // The persistent lobby never imports WebGL. Download binary bundles on entry only.
 import {depot} from './depot.js';
@@ -6,7 +7,7 @@ let stopped=false, ready=false;
 const cancel=new AbortController();
 const signal=cancel.signal;
 const where=new URLSearchParams(location.search);
-const albumOnly=where.get('album')==='1';
+const albumOnly=!import.meta.itch&&where.get('album')==='1';
 const card=(title,note,choice=false,retry=false)=>{
    $('qualityTitle').textContent=title;
    $('qualityExplain').textContent=note;
@@ -16,14 +17,15 @@ const card=(title,note,choice=false,retry=false)=>{
 };
 const greeting=albumOnly?tr('准备打开相册'):tr('正在准备雨林');
 card(greeting,tr('读取地形与鸟类素材'));
-window.singlePlayer=where.get('mode')==='offline';
+window.singlePlayer=import.meta.itch?where.get('mode')!=='live':where.get('mode')==='offline';
 if(albumOnly)document.body.classList.add('homeLibrary');
 function exit(){
    if(stopped)return;
    stopped=true;cancel.abort();window.leaveWorld?.();
    if(document.pointerLockElement)document.exitPointerLock?.();
    if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
-   if(parent!==window)parent.postMessage({type:'field:exit'},location.origin);
+   if(import.meta.itch)location.replace('index.html'+location.search);
+   else if(parent!==window)parent.postMessage({type:'field:exit'},location.origin);
    else location.replace('/');
 }
 for(const key of ['bootExit','holdExit','exitPlay'])$(key).onclick=exit;
@@ -40,7 +42,8 @@ window.fieldExit=exit;
 addEventListener('pagehide',e=>{if(!e.persisted)cancel.abort()});
 window.fieldReady=()=>{
    ready=true;$('bootExit').hidden=true;
-   if(parent!==window)parent.postMessage({type:'field:ready'},location.origin);
+   if(import.meta.itch)window.focus();
+   else if(parent!==window)parent.postMessage({type:'field:ready'},location.origin);
 };
 window.addEventListener('error',e=>{if(e.message&&!ready&&!stopped)fail(tr('无法启动场景，请更新浏览器并启用硬件加速。'))});
 async function json(path){
@@ -49,13 +52,14 @@ async function json(path){
  return res.json()
 }
 async function launch(){
-  const sessionInfo=window.singlePlayer
+  // Keep separate local albums for guest sessions and each linked player.
+  const sessionInfo=import.meta.itch?{user:linkedAccount()||{id:'6917bb0d',name:tr('我')}}:window.singlePlayer
     ? {user:{id:parent.fieldAccount,name:parent.fieldName}}
     : json('/api/me');
-  const [session,manifest]=await Promise.all([sessionInfo,json('/static/expedition.json')]);
+  const [session,manifest]=await Promise.all([sessionInfo,json('static/expedition.json')]);
   if(!session.user)return exit();
   const profile=session.user;
-  if(parent!==window&&parent.fieldAccount!==profile.id)return exit();
+  if(!import.meta.itch&&parent!==window&&parent.fieldAccount!==profile.id)return exit();
   window.fieldAccount=profile.id;window.fieldName=profile.name;
   window.fieldMaterials=manifest.materials;
   const assets=window.fieldAssets=Object.create(null);
@@ -108,7 +112,7 @@ async function launch(){
         finished=true;
         q.cached=store.reuses;q.resumed=store.resumed;
         window.dispatchEvent(new Event('field:detail'));
-        parent.postMessage({type:'field:cached',saved:q.saved},location.origin)
+        if(!import.meta.itch)parent.postMessage({type:'field:cached',saved:q.saved},location.origin)
      }else if(q.error)window.dispatchEvent(new Event('field:limited'))
   }
   window.promoteField=async apply=>{
@@ -138,9 +142,9 @@ async function launch(){
   };
   window.fieldPhase(0,tr('准备光照'));
   const module=document.createElement('script');
-  module.src='/static/scene.js';
+  module.src='static/scene.js';
   module.onerror=()=>fail(tr('场景程序未能加载，请重试。'));
   document.body.append(module);
 }
-if(parent===window)location.replace('/');
+if(!import.meta.itch&&parent===window)location.replace('/');
 else launch().catch(e=>{if(!signal.aborted)fail(e.message||tr('暂时无法进入雨林。'))})

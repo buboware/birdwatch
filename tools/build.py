@@ -16,7 +16,7 @@ if esbuild is None:
 
 def build(file,out,extra=()):
     subprocess.run([str(esbuild),str(file),'--bundle','--minify','--legal-comments=inline',
-                    '--target=safari16','--charset=utf8','--outfile=static/'+out+'.js',*extra],check=True)
+                    '--target=safari16','--define:import.meta.itch=false','--charset=utf8','--outfile=static/'+out+'.js',*extra],check=True)
 
 
 build(field/'main.js','scene')

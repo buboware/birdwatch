@@ -1,9 +1,10 @@
+import {postPhoto} from './itch-account.js';
 import {tr,english,countLabel,subjectLabel,locale} from '../../static/strings.js';
 const el=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const nextPaint=()=>new Promise(ok=>requestAnimationFrame(ok));
 const pageSize=4;
-const tip=()=>tr('仅保存在本机浏览器。选择「发布作品」后，其他人才能在排行榜看到这张照片。');
+const tip=()=>import.meta.itch?tr('已保存在此浏览器中。请导出想长期保留的照片。'):tr('仅保存在本机浏览器。选择「发布作品」后，其他人才能在排行榜看到这张照片。');
 function label(shot){
  const d=new Date(shot.when||0),m=pad(d.getMonth()+1),day=pad(d.getDate());
  return {format:shot.flight?tr('FPV 穿越机'):shot.thermal?`${tr('热成像')} `+shot.mag.toFixed(1)+'×':(shot.mm<35?`${tr('广角')} `:shot.mm<70?`${tr('标准')} `:`${tr('长焦')} `)+shot.mm+' mm',date:english()?d.toLocaleDateString(locale(),{year:'numeric',month:'short',day:'numeric'}):d.getFullYear()+'.'+m+'.'+day,
@@ -178,13 +179,13 @@ export class Gallery{
       this.proofs.set(shot.id,url);
       el('print').alt=subjectLabel(shot.title);el('print').src=url;el('print').hidden=false;el('develop').hidden=true;
       this.loading=false;el('export8').disabled=false;
-      if(window.singlePlayer)el('albumTip').textContent=this.l.archive.volatile.has(shot.id)?tr('浏览器无法写入，请及时导出。'):tr('已存入本机相册。可以单独发布照片，探索仍保持离线。');
+      if(!import.meta.itch&&window.singlePlayer)el('albumTip').textContent=this.l.archive.volatile.has(shot.id)?tr('浏览器无法写入，请及时导出。'):tr('已存入本机相册。可以单独发布照片，探索仍保持离线。');
       const partial=!!window.fieldQuality&&!window.fieldQuality.complete;
       if(partial&&!this.l.archive.volatile.has(shot.id)){
          el('albumTip').textContent=window.fieldQuality.error?tr('快门记录已保留，联网后可重试高清素材。'):tr('预览中，高清羽毛和林地材质载入后将自动更新。')
       }
       this.availability();
-      if(!parent.fieldDisconnected&&navigator.onLine){
+      if(!import.meta.itch&&!parent.fieldDisconnected&&navigator.onLine){
          fetch('/api/by-shot/'+encodeURIComponent(shot.id)).then(r=>r.ok?r.json():null).then(info=>{
             if(info?.id&&!stale()){
                this.published=info.id;this.availability()
@@ -220,6 +221,12 @@ export class Gallery{
  }
  availability(){
     if(!this.active||!this.current||this.loading||this.exporting)return;
+    if(import.meta.itch){
+       const button=el('publish');
+       button.disabled=!navigator.onLine||!!window.fieldQuality&&!window.fieldQuality.complete;
+       button.textContent=this.published?tr('查看作品'):navigator.onLine?tr('发布作品'):tr('联网后发布');
+       return
+    }
     const offline=!!parent.fieldDisconnected||!navigator.onLine;
     const button=el('publish');
     button.disabled=offline;
@@ -228,6 +235,21 @@ export class Gallery{
  }
  async publish(){
     const s=this.current;
+    if(import.meta.itch){
+       if(!navigator.onLine||!s||this.loading||this.closing||this.exporting||!window.fieldQuality?.complete)return;
+       if(this.published){
+          const lang=english()?'en':'zh';
+          window.open('https://bird.fuse.science/?view=mine&work='+this.published+'&lang='+lang,'_blank','noopener,noreferrer');
+          return
+       }
+       const draft={shot:s.id,jpeg:el('print').src,subject:s.title.slice(0,100),mm:s.mm||0,sun:s.sun,
+          lens:s.flight?'drone':s.thermal?'thermal':'camera'};
+       const opened=postPhoto(draft,english()?'en':'zh',id=>{
+          if(this.current===s){this.published=id;this.availability();el('albumTip').textContent=tr('已发布')}
+       });
+       el('albumTip').textContent=opened?tr('在官网窗口中确认发布。'):tr('请允许弹出窗口，再试一次。');
+       return
+    }
     if(!navigator.onLine||parent.fieldDisconnected||!s||s.featured||this.loading||this.closing||this.exporting)return;
     if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}
     if(this.current!==s||!this.active)return;

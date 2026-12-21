@@ -252,11 +252,10 @@ async function main(){
         (company.total||1)+' '+tr('人在线'):company.active?tr('重新连接中'):tr('已离线'),!!company.online)
  });
  el('audio').onclick=()=>{sound.toggle();el('audio').classList.toggle('off',sound.muted);show(sound.muted?tr('已静音'):tr('环境声已打开'),1100)};
- el('home').onclick=()=>home();el('river').onclick=()=>home(2);
  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{show(tr('当前浏览器未允许全屏'))}};
  function toggle(){body.classList.toggle('clear')}
  el('hide').onclick=toggle;
- const map={KeyH:'hide',KeyR:'home',KeyT:'river',KeyL:'light',KeyM:'audio',KeyV:'mist'};
+ const map={KeyH:'hide',KeyL:'light',KeyM:'audio',KeyV:'mist'};
  function press(k){
     held[k]=true;
     if(!fpv&&!wearing&&!lens.open&&k==='Space')player.jump()
@@ -290,7 +289,9 @@ async function main(){
        if(e.code==='KeyM')el('audio').click();
        return
     }
-    if(map[e.code])el(map[e.code]).click()
+    if(e.code==='KeyR')home();
+    else if(e.code==='KeyT')home(2);
+    else if(map[e.code])el(map[e.code]).click()
  };
  onkeyup=e=>held[e.code]=false;
  onblur=()=>{focused=false;release();if(soft)stopPointer()};

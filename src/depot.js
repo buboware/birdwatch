@@ -3,9 +3,10 @@ import {tr} from '../static/strings.js';
 // identity, pictures or game state are sent along with a model request.
 import {unzlibSync} from 'fflate';
 import plan from './depot.json';
-const repo='https://raw.githubusercontent.com/buboware/birdwatch-assets/';
+const repo=import.meta.itch?'':'https://raw.githubusercontent.com/buboware/birdwatch-assets/';
 const rev={field:'7dfc3785adf92ecffd02cd37bdbf9045cc2f51bf',first:'7dfc3785adf92ecffd02cd37bdbf9045cc2f51bf'};
-const cacheName='bird-mesh-1';
+const cacheName=import.meta.itch?'bird-itch-1':'bird-mesh-1';
+const asset=name=>import.meta.itch?new URL('static/'+name,document.baseURI).pathname:'/static/'+name;
 const M=1024*1024;
 const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function valid(data,size,expected){
@@ -22,15 +23,15 @@ async function parallel(items,count,load){
 }
 function raw(k,record){
  const [file,size]=record;
- return {k,file,size,hash:plan.hashes[k],dir:'field',url:'/static/field/'+file}
+ return {k,file,size,hash:plan.hashes[k],dir:'field',url:asset('field/'+file)}
 }
-function compressed(d){return {...d,dir:'first',url:'/static/first/'+d.file}}
+function compressed(d){return {...d,dir:'first',url:asset('first/'+d.file)}}
 class Depot{
  constructor(parts,signal){
    this.entries=Object.entries(parts).map(([k,v])=>raw(k,v));
    this.pack=plan.first.map(compressed);
    this.signal=signal;
-   this.preferMirror=location.hostname==='bird.fuse.science'&&!!globalThis.crypto?.subtle;
+   this.preferMirror=!import.meta.itch&&location.hostname==='bird.fuse.science'&&!!globalThis.crypto?.subtle;
    this.allowExternal=this.preferMirror;
    this.mirrorMisses=0;this.retryMirror=0;
    this.located=new Set();
@@ -91,7 +92,7 @@ class Depot{
     // must not pin the rest of a seventy-megabyte download to the origin.
     let target=this.preferMirror&&performance.now()>=this.retryMirror?'mirror':'home';
     while(!signal.aborted&&attempt++<4){
-      const external=target==='mirror'&&this.allowExternal;
+      const external=!import.meta.itch&&target==='mirror'&&this.allowExternal;
       const path=external?repo+rev[dir]+'/'+dir+'/'+file.file:url;
       const ctl=new AbortController(),stop=()=>ctl.abort();
       const got=[];
@@ -105,7 +106,7 @@ class Depot{
                       cache:attempt===1?'default':'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
         // Source-only checkouts have no local bundles. Use the same pinned,
         // checksum-verified mirror when the server reports one missing.
-        if(!external&&res.status===404&&globalThis.crypto?.subtle)this.allowExternal=true;
+        if(!import.meta.itch&&!external&&res.status===404&&globalThis.crypto?.subtle)this.allowExternal=true;
         if(!res.ok||res.redirected)throw Error('resource request');
         if(read&&res.status!==206){read=parts=0;progress(0)}
         const receive=block=>{
@@ -159,7 +160,7 @@ class Depot{
     const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
     let test=false;
     if(local)try{test=sessionStorage.getItem('bird.progressive')==='1'}catch{}
-    const first=!all&&(!local||test||location.search.includes('progressive=1'));
+    const first=!all&&(import.meta.itch||!local||test||location.search.includes('progressive=1'));
     let loaded=0;
     const group=async(files,apply)=>{
        loaded=0;

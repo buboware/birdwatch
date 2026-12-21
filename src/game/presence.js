@@ -1,3 +1,4 @@
+import {connectGuest} from './itch-session.js';
 import {tr} from '../../static/strings.js';
 import * as T from 'three';
 import {v3,U,clamp,wrap,damp,rad} from './core.js';
@@ -122,23 +123,33 @@ export class Company{
     clearTimeout(this.retry);
     if(this.single||!this.active||this.socket||this.superseded)return;
     this.describe(this.attempt?tr('重新连接中'):tr('正在联机'));this.sent=null;
-    const url=new URL('/ws/field',location.href);
-    url.protocol=location.protocol==='https:'?'wss:':'ws:';
-    url.searchParams.set('account',window.fieldAccount);
     let ws;
-    try{this.socket=ws=new WebSocket(url)}catch{this.reconnect();return}
+    try{
+       if(import.meta.itch)ws=connectGuest();
+       else{
+          const url=new URL('/ws/field',location.href);
+          url.protocol=location.protocol==='https:'?'wss:':'ws:';
+          url.searchParams.set('account',window.fieldAccount);
+          ws=new WebSocket(url)
+       }
+       this.socket=ws
+    }catch{this.reconnect();return}
     ws.onmessage=e=>{
        if(!this.active||ws!==this.socket)return;
        this.heard=performance.now();
        if(e.data==='=')return;
        const data=JSON.parse(e.data);
        if(data.self){
-          this.identity=data.self;this.online=true;this.attempt=0;
+          this.identity=data.self;this.online=true;
+          if(import.meta.itch)window.fieldName=this.identity[1];
+          this.attempt=0;
           if(this.look)this.transmit(this.heard);
           return
        }
        const [count,rows]=data;
-       this.total=count;this.describe((count||1)+` ${tr('人在线')}`,true);
+       this.total=count;
+       const status=(count||1)+' '+tr('人在线');
+       this.describe(import.meta.itch?this.identity[1]+' · '+status:status,true);
        this.people.clear();
        for(const [id,name,suit,v] of rows)this.people.set(id,{id,name,suit,v,stamp:this.heard});
        if(this.spawn&&this.look&&!this.look[8]){

@@ -16,7 +16,7 @@ export class TileBatch{
     if(!this.active){
       this.active=true;
       try{
-         this.url='/static/air.js';
+         this.url='static/air.js';
          let worker=this.worker=new Worker(this.url);
          worker.onmessage=e=>this.accept(e.data);
          worker.onerror=e=>{e.preventDefault();this.closeWorker();this.pending.clear();this.plan(this.x,this.z,true)};
